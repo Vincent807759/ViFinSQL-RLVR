@@ -19,6 +19,8 @@ library_name: gguf
 
 `ViFinSQL-RLVR` is an offline Vietnamese Financial & Market-Disclosure Text-to-SQL specialist fine-tuned from **`Qwen/Qwen3-4B`** with **SFT + Group Relative Policy Optimization (GRPO / RLVR)** against a **dual-snapshot DuckDB execution oracle** (`vn_quant_primary.duckdb` + `vn_quant_fuzz.duckdb`).
 
+- **Source Code, Benchmark, Training Notebook & Offline Copilot UI:** https://github.com/Vincent807759/ViFinSQL-RLVR
+
 It translates Vietnamese quantitative analytics and corporate-disclosure questions into read-only DuckDB SQL (`CTE`, `WINDOW`, `QUALIFY`, `ASOF JOIN`) inside a strict `<reasoning>...</reasoning><sql>...</sql>` contract, with autonomous Turn-2 traceback repair and safe `-- UNANSWERABLE` abstention.
 
 ## Benchmark Summary (`eval_locked_100.jsonl`)
@@ -45,7 +47,9 @@ Evaluated uniformly on the locked `100`-query `ViFinSQL-DuckDB` suite:
 # 1. Put qwen3-4b-vifinsql-q4_k_m.gguf and Modelfile in the same folder
 ollama create vifinsql-qwen3-4b -f Modelfile
 
-# 2. Launch ViFinSQL Copilot (from the GitHub repository)
+# 2. Clone & launch ViFinSQL Copilot (https://github.com/Vincent807759/ViFinSQL-RLVR)
+git clone https://github.com/Vincent807759/ViFinSQL-RLVR.git
+cd ViFinSQL-RLVR
 pip install -e ".[serve]"
 python -m vifinsql.serve_app serve --db data/vn_quant_primary.duckdb --model vifinsql-qwen3-4b
 ```

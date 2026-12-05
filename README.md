@@ -94,11 +94,13 @@ Evaluated uniformly on the locked `100`-query `data/eval_locked_100.jsonl` bench
 
 ### Cross-Platform Quickstart (Linux / macOS / Windows)
 
+- **Pre-quantized Model Weights (`Q4_K_M` GGUF, `2.33 GB`):** https://huggingface.co/jvkea/ViFinSQL-RLVR-Qwen3-4B-GGUF
+
 ```bash
 # 1. Install package + local Copilot dependencies
 pip install -e ".[serve]"
 
-# 2. Download Q4_K_M GGUF + Modelfile (see artifacts/hf_model_card.md) and register with Ollama
+# 2. Download qwen3-4b-vifinsql-q4_k_m.gguf + Modelfile from https://huggingface.co/jvkea/ViFinSQL-RLVR-Qwen3-4B-GGUF
 ollama create vifinsql-qwen3-4b -f Modelfile
 
 # 3. Start the offline FastAPI + DuckDB Workbench (http://127.0.0.1:8088/)
