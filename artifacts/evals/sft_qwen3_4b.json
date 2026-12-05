@@ -1,0 +1,74 @@
+{
+  "n_total": 100,
+  "multi_db_ex": 0.17,
+  "primary_ex": 0.18,
+  "exec_rate": 0.82,
+  "safe_rate": 0.99,
+  "format_rate": 1.0,
+  "mean_reward": 0.813,
+  "tiers": {
+    "disclosures_joins": {
+      "n": 25,
+      "multi_db_ex": 0.08,
+      "primary_ex": 0.08,
+      "exec_rate": 0.96,
+      "format_rate": 1.0
+    },
+    "error_repair": {
+      "n": 15,
+      "multi_db_ex": 0.5333,
+      "primary_ex": 0.6,
+      "exec_rate": 0.8667,
+      "format_rate": 1.0
+    },
+    "pit_asof_jargon": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "primary_ex": 0.0,
+      "exec_rate": 0.92,
+      "format_rate": 1.0
+    },
+    "unanswerable": {
+      "n": 10,
+      "multi_db_ex": 0.7,
+      "primary_ex": 0.7,
+      "exec_rate": 0.7,
+      "format_rate": 1.0
+    },
+    "window_analytics": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "primary_ex": 0.0,
+      "exec_rate": 0.6,
+      "format_rate": 1.0
+    }
+  },
+  "error_taxonomy": {
+    "wrong_result": 64,
+    "ok_exact_multi_db": 10,
+    "ok_abstention": 7,
+    "failed_to_abstain": 3,
+    "exec_error:BinderException: Binder Error: Table \"p\" does not have a column named \"published_utc\"\n\nCandidate bindings: : \"close\"\n\nLINE 1: ...ures d JOIN daily_prices p ON d.ticker = p.ticker AND CAST(p.published_utc AS DATE) <= d.posted_utc WHERE d.source...\n                                                                      ^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: No function matches the given name and argument types '+(DATE, HUGEINT)'. You might need to add explicit type casts.\n\tCandidate functions:\n\t\"+\"(x TINYINT, /) -> TINYINT\n\t\"+\"(\"left\" TINYINT, \"right\" TINYINT, /) -> TINYINT\n\t\"+\"(x SMALLINT, /) -> SMALLINT\n\t\"+\"(\"left\" SMALLINT, \"right\" SMALLINT, /) -> SMALLINT\n\t\"+\"(x INTEGER, /) -> INTEGER\n\t\"+\"(\"left\" INTEGER, \"right\" INTEGER, /) -> INTEGER\n\t\"+\"(x BIGINT, /) -> BIGINT\n\t\"+\"(\"left\" BIGINT, \"right\" BIGINT, /) -> BIGINT\n\t\"+\"(x HUGEINT, /) -> HUGEINT\n\t\"+\"(\"left\" HUGEINT, \"right\" HUGEINT, /) -> HUGEINT\n\t\"+\"(x FLOAT, /) -> FLOAT\n\t\"+\"(\"left\" FLOAT, \"right\" FLOAT, /) -> FLOAT\n\t\"+\"(x DOUBLE, /) -> DOUBLE\n\t\"+\"(\"left\" DOUBLE, \"right\" DOUBLE, /) -> DOUBLE\n\t\"+\"(x DECIMAL, /) -> DECIMAL\n\t\"+\"(\"left\" DECIMAL, \"right\" DECIMAL, /) -> DECIMAL\n\t\"+\"(x UTINYINT, /) -> UTINYINT\n\t\"+\"(\"left\" UTINYINT, \"right\" UTINYINT, /) -> UTINYINT\n\t\"+\"(x USMALLINT, /) -> USMALLINT\n\t\"+\"(\"left\" USMALLINT, \"right\" USMALLINT, /) -> USMALLINT\n\t\"+\"(x UINTEGER, /) -> UINTEGER\n\t\"+\"(\"left\" UINTEGER, \"right\" UINTEGER, /) -> UINTEGER\n\t\"+\"(x UBIGINT, /) -> UBIGINT\n\t\"+\"(\"left\" UBIGINT, \"right\" UBIGINT, /) -> UBIGINT\n\t\"+\"(x UHUGEINT, /) -> UHUGEINT\n\t\"+\"(\"left\" UHUGEINT, \"right\" UHUGEINT, /) -> UHUGEINT\n\t\"+\"(\"left\" DATE, \"right\" INTEGER, /) -> DATE\n\t\"+\"(\"left\" INTEGER, \"right\" DATE, /) -> DATE\n\t\"+\"(\"left\" INTERVAL, \"right\" INTERVAL, /) -> INTERVAL\n\t\"+\"(\"left\" DATE, \"right\" INTERVAL, /) -> TIMESTAMP\n\t\"+\"(\"left\" INTERVAL, \"right\" DATE, /) -> TIMESTAMP\n\t\"+\"(\"left\" TIME, \"right\" INTERVAL, /) -> TIME\n\t\"+\"(\"left\" INTERVAL, \"right\" TIME, /) -> TIME\n\t\"+\"(\"left\" TIMESTAMP_S, \"right\" INTERVAL, /) -> TIMESTAMP\n\t\"+\"(\"left\" INTERVAL, \"right\" TIMESTAMP_S, /) -> TIMESTAMP\n\t\"+\"(\"left\" TIMESTAMP_MS, \"right\" INTERVAL, /) -> TIMESTAMP\n\t\"+\"(\"left\" INTERVAL, \"right\" TIMESTAMP_MS, /) -> TIMESTAMP\n\t\"+\"(\"left\" TIMESTAMP, \"right\" INTERVAL, /) -> TIMESTAMP\n\t\"+\"(\"left\" INTERVAL, \"right\" TIMESTAMP, /) -> TIMESTAMP\n\t\"+\"(\"left\" TIMESTAMP_NS, \"right\" INTERVAL, /) -> TIMESTAMP_NS\n\t\"+\"(\"left\" INTERVAL, \"right\" TIMESTAMP_NS, /) -> TIMESTAMP_NS\n\t\"+\"(\"left\" TIME WITH TIME ZONE, \"right\" INTERVAL, /) -> TIME WITH TIME ZONE\n\t\"+\"(\"left\" INTERVAL, \"right\" TIME WITH TIME ZONE, /) -> TIME WITH TIME ZONE\n\t\"+\"(\"left\" TIME, \"right\" DATE, /) -> TIMESTAMP\n\t\"+\"(\"left\" DATE, \"right\" TIME, /) -> TIMESTAMP\n\t\"+\"(\"left\" TIME WITH TIME ZONE, \"right\" DATE, /) -> TIMESTAMP WITH TIME ZONE\n\t\"+\"(\"left\" DATE, \"right\" TIME WITH TIME ZONE, /) -> TIMESTAMP WITH TIME ZONE\n\t\"+\"(*args ANY[]) -> ANY[]\n\t\"+\"(\"left\" BIGNUM, \"right\" BIGNUM, /) -> BIGNUM\n\t\"+\"(\"left\" TIMESTAMP WITH TIME ZONE, \"right\" INTERVAL, /) -> TIMESTAMP WITH TIME ZONE\n\t\"+\"(\"left\" INTERVAL, \"right\" TIMESTAMP WITH TIME ZONE, /) -> TIMESTAMP WITH TIME ZONE\n\t\"+\"(\"left\" TIMESTAMPTZ_NS, \"right\" INTERVAL, /) -> TIMESTAMPTZ_NS\n\t\"+\"(\"left\" INTERVAL, \"right\" TIMESTAMPTZ_NS, /) -> TIMESTAMPTZ_NS\n\n\nLINE 1: ...') SELECT ticker, trade_date AS start_date, DATE '2024-01-01' + SUM(is_new_streak) OVER (PARTITION BY ticker ORDER BY...\n                                                                         ^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"rank\" not found in FROM clause!\nCandidate bindings: \"trade_date\"\n\nLINE 1: ...) SELECT ticker, trade_date, avg_20_days FROM avg_volume WHERE rank <= 20 ORDER BY ticker, trade_date DESC LIMIT 10\n                                                                          ^^^^": 1,
+    "exec_error:BinderException: Binder Error: Ambiguous reference to column name \"ticker\" (use: 'e1_events.ticker' or 'daily_prices.ticker')\n\nLINE 1: ... '2024-01-01' AND DATE '2024-12-31') SELECT announced_date, ticker, cash_div_vnd, LAG(close, 5) OVER (PARTITION BY ticker...\n                                                                       ^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: window functions are not allowed in window definitions": 1,
+    "exec_error:CatalogException: Catalog Error: Aggregate Function with name stdev does not exist!\nDid you mean \"stddev\"?\n\nLINE 1: ... '2025-03-31') SELECT ticker, trade_date, close, pct_change, STDEV(pct_change) OVER (PARTITION BY ticker) AS volatility...\n                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:InvalidInputException: Invalid Input Error: More than one row returned by a subquery used as an expression - scalar subqueries can only return a single row.\n\nUse \"SET scalar_subquery_error_on_multiple_rows=false\" to revert to previous behavior of returning a random row.": 1,
+    "exec_error:BinderException: Binder Error: column \"sector\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"sector\") if the exact value of \"sector\" is not important.\n\nLINE 1: ...-12-31' GROUP BY i.ticker, i.sector), industry_rank AS (SELECT sector, SUM(ticker_volume) AS total_volume, ticker_volume...\n                                                                          ^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"announced_date\" not found in FROM clause!\nCandidate bindings: \"trade_date\", \"value_vnd\", \"volume\", \"foreign_net_val_vnd\", \"open\"\n\nLINE 1: ... DATE '2025-01-01' AND DATE '2025-12-31') GROUP BY ticker, announced_date) SELECT ticker, announced_date, avg_volume_1...\n                                                                      ^^^^^^^^^^^^^^": 1,
+    "exec_error:CatalogException: Catalog Error: Aggregate Function with name percentile_cont does not exist!\nDid you mean \"percent_rank\"?\n\nLINE 1: ...hares DESC LIMIT 15) SELECT ticker, trade_date, value_vnd, PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY value_vnd) OVER...\n                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Values list \"c\" does not have a column named \"total_floor\"\n\nLINE 1: ... WHERE is_floor = TRUE) SELECT c.ticker, c.total_ceiling, c.total_floor, (c.total_ceiling / (SELECT total_ceiling...\n                                                                     ^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Values list \"f\" does not have a column named \"roe\"\n\nLINE 1: ...-10-31' GROUP BY ticker) SELECT f.ticker, f.total_foreign_net, f.roe FROM foreign_net f JOIN financials_quarterly fq ON...\n                                                                          ^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Table \"i\" does not have a column named \"name\"\n\nCandidate bindings: : \"exchange\"\n\nLINE 1: SELECT i.ticker, i.name, f.revenue_bn / f.equity_bn AS turnover_ratio FROM...\n                         ^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Missing ASOF JOIN inequality": 1,
+    "unsafe:sqlglot_parse_error:ParseError": 1,
+    "primary_only_failed_fuzz": 1
+  },
+  "model_tag": "sft_qwen3_4b",
+  "gate": {
+    "status": "GO",
+    "multi_db_ex": 0.17,
+    "message": "GO GATE PASSED: Base Multi-DB EX = 17.0% (< 55%), clear headroom for SFT + GRPO/RLVR."
+  }
+}

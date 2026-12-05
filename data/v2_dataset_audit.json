@@ -1,0 +1,45 @@
+{
+  "generated_at_utc": "2026-12-04T13:44:40.588614+00:00",
+  "v1_detox_counts": {
+    "kept_clean": 807,
+    "kept_unanswerable": 150,
+    "poison_asof_missing_asof_join": 75,
+    "poison_spurious_limit": 55,
+    "poison_ttm_11_preceding": 26,
+    "poison_broken_streak_diff": 20,
+    "poison_fpt_vcb_hnx_fact_error": 3
+  },
+  "v1_kept_total": 957,
+  "v2_certified_added": 450,
+  "v2_candidate_rejects": {
+    "verify_exc:RuntimeError": 12
+  },
+  "train_sft_v2_total": 1407,
+  "train_grpo_v2_total": 1027,
+  "sft_v2_by_category": {
+    "unanswerable_abstention": 168,
+    "multi_table_agg": 560,
+    "window_and_qualify": 396,
+    "point_in_time_asof": 160,
+    "error_repair_synthetic": 123
+  },
+  "grpo_v2_by_category": {
+    "window_and_qualify": 396,
+    "multi_table_agg": 180,
+    "point_in_time_asof": 160,
+    "unanswerable_abstention": 168,
+    "error_repair_synthetic": 123
+  },
+  "v2_certified_by_family": {
+    "multi_table_agg": 108,
+    "qualify_per_group": 47,
+    "rolling_window": 54,
+    "gaps_and_islands": 42,
+    "max_drawdown": 20,
+    "ttm_and_growth": 12,
+    "pit_asof_join": 127,
+    "error_repair": 22,
+    "unanswerable": 18
+  },
+  "max_3gram_jaccard_vs_eval_locked_100": 0.5
+}

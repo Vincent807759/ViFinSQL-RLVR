@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ViFinSQL-RLVR — Quant &amp; Offline Data Workbench</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg-canvas: #0B0F14;
+    --bg-surface: #11171F;
+    --bg-elevated: #161E29;
+    --bg-well: #080C10;
+    --bg-hover: #1C2634;
+    --border-subtle: #1E2836;
+    --border-strong: #2E3C4F;
+    --ink-primary: #EDF2F7;
+    --ink-secondary: #9FB0C3;
+    --ink-muted: #7C8FA6;
+    --accent: #10B981;
+    --accent-hover: #059669;
+    --accent-soft: rgba(16, 185, 129, 0.12);
+    --on-accent: #041A12;
+    --state-ok: #22C55E;
+    --state-ok-soft: rgba(34, 197, 94, 0.14);
+    --state-warn: #F59E0B;
+    --state-warn-soft: rgba(245, 158, 11, 0.14);
+    --state-err: #EF4444;
+    --state-err-soft: rgba(239, 68, 68, 0.14);
+    --state-info: #38BDF8;
+    --state-info-soft: rgba(56, 189, 248, 0.14);
+    --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, ui-monospace, monospace;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --shadow-elev: 0 8px 24px rgba(0, 0, 0, 0.36);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  ::selection {
+    background: rgba(16, 185, 129, 0.28);
+    color: var(--ink-primary);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-thumb:hover { background: var(--ink-muted); background-clip: content-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+    color: inherit;
+    caret-color: var(--accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .num, .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* App Shell */
+  .app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-canvas);
+  }
+
+  /* Top Chrome Bar (52px) */
+  .topbar {
+    height: 52px;
+    min-height: 52px;
+    padding: 0 16px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .mobile-nav-btn {
+    display: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+  .mobile-nav-btn:hover { background: var(--bg-hover); color: var(--ink-primary); }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+  .brand-tag {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    padding: 2px 7px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: var(--bg-well);
+    white-space: nowrap;
+  }
+
+  /* Center Segmented Switcher */
+  .mode-switch {
+    display: inline-flex;
+    padding: 3px;
+    background: var(--bg-well);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    gap: 3px;
+  }
+
+  .mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-secondary);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+    white-space: nowrap;
+  }
+  .mode-btn:hover { color: var(--ink-primary); background: rgba(255, 255, 255, 0.04); }
+  .mode-btn.active {
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  .mode-btn.active svg { color: var(--accent); }
+
+  /* Right Status & Docs */
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .health-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-well);
+    border: 1px solid var(--border-subtle);
+    font-size: 12px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+  .health-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink-muted);
+    flex-shrink: 0;
+  }
+  .health-dot.ok { background: var(--state-ok); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16); }
+  .health-dot.warn { background: var(--state-warn); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16); }
+  .health-dot.bad { background: var(--state-err); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16); }
+
+  .docs-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    font-size: 12.5px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 140ms ease, color 140ms ease;
+  }
+  .docs-link:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+
+  /* Split Body Shell */
+  .workspace-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 296px minmax(0, 1fr);
+    min-height: calc(100vh - 52px);
+  }
+
+  /* Left Explorer Rail */
+  .explorer-rail {
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 52px);
+    position: sticky;
+    top: 52px;
+    overflow: hidden;
+  }
+
+  .rail-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+  }
+
+  .rail-tab {
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 10px 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-bottom: 2px solid transparent;
+    transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+  }
+  .rail-tab:hover { color: var(--ink-primary); background: rgba(255, 255, 255, 0.02); }
+  .rail-tab.active {
+    color: var(--ink-primary);
+    border-bottom-color: var(--accent);
+    background: var(--bg-surface);
+  }
+
+  .count-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--bg-well);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .rail-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+  }
+
+  .rail-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .rail-hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--border-subtle);
+    background: transparent;
+    color: var(--ink-secondary);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .btn-ghost:hover { background: var(--bg-hover); color: var(--ink-primary); border-color: var(--border-strong); }
+
+  /* Schema Accordion */
+  .schema-table {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-well);
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .schema-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid transparent;
+    transition: background-color 140ms ease;
+  }
+  .schema-summary::-webkit-details-marker { display: none; }
+  .schema-summary:hover { background: var(--bg-hover); }
+  .schema-table[open] .schema-summary { border-bottom-color: var(--border-subtle); }
+
+  .schema-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .chev {
+    color: var(--ink-muted);
+    transition: transform 150ms ease;
+    flex-shrink: 0;
+  }
+  .schema-table[open] .chev { transform: rotate(90deg); color: var(--ink-primary); }
+
+  .schema-name {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .schema-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .tag-prov {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+  }
+  .tag-real { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.25); }
+  .tag-synth { background: var(--state-warn-soft); color: var(--state-warn); border: 1px solid rgba(245, 158, 11, 0.28); }
+
+  .row-mini {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .schema-body {
+    padding: 8px;
+  }
+
+  .schema-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .preview-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-secondary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+  }
+  .preview-btn:hover { border-color: var(--accent); color: var(--ink-primary); background: var(--bg-hover); }
+
+  .col-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .col-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    padding: 4px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+  .col-item:hover { background: var(--bg-hover); }
+  .col-name {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .col-type {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  /* History items */
+  .hist-item {
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-well);
+    border-radius: var(--radius-md);
+    padding: 9px 10px;
+    margin-bottom: 7px;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .hist-item:hover { border-color: var(--accent); background: var(--bg-hover); }
+  .hist-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .hist-mode {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-subtle);
+  }
+  .hist-q {
+    font-size: 12.5px;
+    color: var(--ink-primary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.4;
+  }
+
+  /* Main Workbench Stage */
+  .main-stage {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-canvas);
+  }
+
+  /* Contextual Strips */
+  .context-strip {
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .strip-warn {
+    background: rgba(245, 158, 11, 0.08);
+    color: #FDE68A;
+  }
+  .strip-warn svg { color: var(--state-warn); flex-shrink: 0; }
+  .strip-privacy {
+    background: rgba(16, 185, 129, 0.08);
+    color: #A7F3D0;
+  }
+  .strip-privacy svg { color: var(--accent); flex-shrink: 0; }
+
+  .strip-msg {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .strip-msg code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--ink-primary);
+  }
+
+  /* Custom Upload Section */
+  .upload-section {
+    padding: 14px 20px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .dropzone {
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-well);
+    padding: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .dropzone:hover, .dropzone.drag {
+    border-color: var(--accent);
+    background: rgba(16, 185, 129, 0.06);
+  }
+  .dz-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .dz-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .dz-title { font-size: 13.5px; font-weight: 600; color: var(--ink-primary); }
+  .dz-sub { font-size: 12px; color: var(--ink-secondary); }
+
+  .upload-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .upload-status {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+  .loaded-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .tbl-pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+  }
+
+  /* Query Composer Pane */
+  .composer-pane {
+    padding: 16px 20px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .pane-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .pane-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .shortcut-hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-secondary);
+  }
+
+  .prompt-input {
+    width: 100%;
+    min-height: 74px;
+    padding: 11px 13px;
+    background: var(--bg-well);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    color: var(--ink-primary);
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+  .prompt-input::placeholder { color: var(--ink-muted); }
+  .prompt-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+  }
+
+  .examples-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin: 10px 0 12px;
+  }
+  .examples-lbl {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-right: 2px;
+  }
+  .example-chip {
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+  }
+  .example-chip:hover {
+    border-color: var(--accent);
+    color: var(--ink-primary);
+    background: var(--bg-hover);
+  }
+
+  .composer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .action-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 8px 15px;
+    font-size: 13.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background-color 140ms ease, transform 80ms ease;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-sec {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    padding: 7px 11px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .btn-sec:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-hover); }
+  .btn-sec:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-danger {
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #FCA5A5;
+    background: rgba(239, 68, 68, 0.08);
+  }
+  .btn-danger:hover { border-color: var(--state-err); background: rgba(239, 68, 68, 0.16); color: #FEE2E2; }
+
+  .timer-text {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+
+  /* Signature Move: 3-Stage RLVR Pipeline Rail */
+  .pipeline-section {
+    padding: 12px 20px;
+    background: var(--bg-canvas);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .pipeline-rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pipeline-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pipe-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    font-size: 12px;
+    color: var(--ink-muted);
+    transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+  }
+  .pipe-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .pipe-step.running {
+    border-color: rgba(56, 189, 248, 0.45);
+    background: var(--state-info-soft);
+    color: var(--ink-primary);
+  }
+  .pipe-step.running .pipe-dot {
+    background: var(--state-info);
+    animation: pulse-dot 1.2s ease-in-out infinite;
+  }
+  .pipe-step.done {
+    border-color: rgba(34, 197, 94, 0.35);
+    background: var(--state-ok-soft);
+    color: #BBF7D0;
+  }
+  .pipe-step.done .pipe-dot { background: var(--state-ok); }
+  .pipe-step.warn {
+    border-color: rgba(245, 158, 11, 0.4);
+    background: var(--state-warn-soft);
+    color: #FDE68A;
+  }
+  .pipe-step.warn .pipe-dot { background: var(--state-warn); }
+  .pipe-step.err {
+    border-color: rgba(239, 68, 68, 0.4);
+    background: var(--state-err-soft);
+    color: #FECACA;
+  }
+  .pipe-step.err .pipe-dot { background: var(--state-err); }
+
+  .pipe-arrow { color: var(--border-strong); display: inline-flex; }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+
+  .stream-drawer {
+    margin-top: 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-well);
+    overflow: hidden;
+  }
+  .stream-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 11px;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+  .stream-pre {
+    margin: 0;
+    padding: 10px 12px;
+    max-height: 156px;
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* SQL Workbench Pane */
+  .sql-pane {
+    padding: 16px 20px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .sb-ok { background: var(--state-ok-soft); color: #86EFAC; border: 1px solid rgba(34, 197, 94, 0.32); }
+  .sb-warn { background: var(--state-warn-soft); color: #FDE68A; border: 1px solid rgba(245, 158, 11, 0.35); }
+  .sb-err { background: var(--state-err-soft); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.35); }
+  .sb-info { background: var(--state-info-soft); color: #BAE6FD; border: 1px solid rgba(56, 189, 248, 0.32); }
+
+  .meta-latency {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+  }
+
+  .reasoning-panel {
+    margin: 10px 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-well);
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    white-space: pre-wrap;
+    line-height: 1.5;
+  }
+
+  .sql-editor-shell {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    background: var(--bg-well);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .sql-editor-shell:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+  }
+
+  .sql-gutter {
+    padding: 11px 8px 11px 0;
+    background: #0D1218;
+    border-right: 1px solid var(--border-subtle);
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    text-align: right;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .sql-edit {
+    width: 100%;
+    min-height: 108px;
+    border: 0;
+    padding: 11px 13px;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+  .sql-edit:focus { outline: none; }
+
+  .err-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--state-err-soft);
+    border: 1px solid rgba(239, 68, 68, 0.38);
+    color: #FECACA;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Results Workspace */
+  .results-pane {
+    flex: 1;
+    padding: 16px 20px 24px;
+    background: var(--bg-canvas);
+  }
+
+  .empty-state {
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    padding: 36px 24px;
+    text-align: center;
+    max-width: 640px;
+    margin: 18px auto;
+  }
+  .empty-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .empty-title {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+  .empty-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+  }
+
+  .results-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .results-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .filter-input {
+    height: 31px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    width: 205px;
+  }
+  .filter-input::placeholder { color: var(--ink-muted); }
+
+  .view-switch {
+    display: inline-flex;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    gap: 2px;
+  }
+  .view-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-secondary);
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .view-btn.active {
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  .view-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+  .metric-select {
+    height: 31px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    white-space: nowrap;
+    max-width: 220px;
+  }
+
+  /* Chart Box */
+  .chart-box {
+    margin-bottom: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+  }
+  .chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+
+  /* Data Table */
+  .tbl-wrap {
+    max-height: 440px;
+    overflow: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 0;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .th-sort-btn {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 8px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    cursor: pointer;
+    text-align: left;
+  }
+  .th-sort-btn.num-col { justify-content: flex-end; }
+  .th-sort-btn:hover { background: var(--bg-hover); }
+
+  td {
+    padding: 7px 11px;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--ink-primary);
+    vertical-align: top;
+    max-width: 360px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
+  tbody tr:last-child td { border-bottom: 0; }
+
+  td.num-col {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  td.val-pos { color: #6EE7B7; }
+  td.val-neg { color: #FCA5A5; }
+
+  .null-chip {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--bg-well);
+    color: var(--ink-muted);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 35;
+  }
+
+  .mobile-rail-head {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .mobile-rail-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  @media (max-width: 960px) {
+    .mobile-nav-btn { display: inline-flex; }
+    .brand-tag { display: none; }
+    .workspace-body { grid-template-columns: 1fr; }
+    .explorer-rail {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      height: 100vh;
+      width: 296px;
+      z-index: 40;
+      transform: translateX(-100%);
+      transition: transform 180ms ease;
+      box-shadow: var(--shadow-elev);
+    }
+    .explorer-rail.open { transform: translateX(0); }
+    .drawer-backdrop.open { display: block; }
+    .mobile-rail-head { display: flex; }
+  }
+
+  @media (max-width: 720px) {
+    .topbar {
+      height: auto;
+      padding: 8px 12px;
+      flex-wrap: wrap;
+    }
+    .mode-switch { order: 3; width: 100%; justify-content: stretch; }
+    .mode-btn { flex: 1; justify-content: center; }
+    .composer-pane, .sql-pane, .results-pane, .pipeline-section, .context-strip, .upload-section {
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+    .filter-input { width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-group">
+      <button id="mobileNavBtn" class="mobile-nav-btn" type="button" aria-label="Mở thanh cấu trúc bảng và lịch sử">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <ellipse cx="12" cy="5" rx="8" ry="3"/>
+          <path d="M4 5v7c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/>
+          <path d="M4 12v7c0 1.66 3.58 3 8 3s8-1.34 8-3v-7"/>
+        </svg>
+      </span>
+      <h1 class="brand-title">ViFinSQL-RLVR</h1>
+      <span class="brand-tag">Local Qwen3-4B &amp; DuckDB</span>
+    </div>
+
+    <nav class="mode-switch" aria-label="Chế độ dữ liệu">
+      <button id="tabMarket" class="mode-btn active" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 15l4-4 3 3 5-6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Thị trường VN</span>
+      </button>
+      <button id="tabCustom" class="mode-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2v6h6M8 13h8M8 17h5" stroke-linecap="round"/>
+        </svg>
+        <span>Dữ liệu cá nhân</span>
+      </button>
+    </nav>
+
+    <div class="top-actions">
+      <div class="health-pill" title="Trạng thái kết nối Ollama CPU &amp; DuckDB">
+        <span id="healthDot" class="health-dot"></span>
+        <span id="healthTxt">Đang kiểm tra...</span>
+      </div>
+      <a class="docs-link" href="/docs" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>API Docs</span>
+      </a>
+    </div>
+  </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+  <div class="workspace-body">
+    <aside id="explorerRail" class="explorer-rail" aria-label="Khám phá cấu trúc bảng và lịch sử">
+      <div class="mobile-rail-head">
+        <span class="mobile-rail-title">Khám phá dữ liệu</span>
+        <button id="mobileCloseRailBtn" class="btn-ghost" type="button" aria-label="Đóng thanh khám phá">Đóng</button>
+      </div>
+      <div class="rail-tabs">
+        <button id="railTabSchema" class="rail-tab active" type="button">
+          <span>Cấu trúc bảng</span>
+          <span id="schemaCount" class="count-badge tabular">0</span>
+        </button>
+        <button id="railTabHistory" class="rail-tab" type="button">
+          <span>Lịch sử</span>
+          <span id="histCount" class="count-badge tabular">0</span>
+        </button>
+      </div>
+
+      <div id="railSchemaPanel" class="rail-scroll">
+        <div class="rail-toolbar">
+          <span class="rail-hint">Bấm tên cột để chèn vào SQL</span>
+          <button id="refreshSchemaBtn" class="btn-ghost" type="button" title="Làm mới cấu trúc bảng">Làm mới</button>
+        </div>
+        <div id="schemaBody" class="rail-hint">Đang tải cấu trúc bảng...</div>
+      </div>
+
+      <div id="railHistoryPanel" class="rail-scroll" style="display:none;">
+        <div class="rail-toolbar">
+          <span class="rail-hint">Lưu cục bộ trên trình duyệt</span>
+          <button id="clearHistBtn" class="btn-ghost" type="button">Xóa tất cả</button>
+        </div>
+        <div id="histList" class="rail-hint">Chưa có truy vấn nào.</div>
+      </div>
+    </aside>
+
+    <main class="main-stage">
+      <div id="marketBanner" class="context-strip strip-warn">
+        <div class="strip-msg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13" stroke-linecap="round"/>
+            <line x1="12" y1="17" x2="12.01" y2="17" stroke-linecap="round"/>
+          </svg>
+          <span>
+            <strong>Nguồn dữ liệu:</strong> Bảng <code>issuers</code> &amp; <code>disclosures</code> (<code>24,276</code> tin HOSE/HNX/VSDC) là dữ liệu thật; <code>daily_prices</code>, <code>financials_quarterly</code> và cổ tức là <strong>sandbox tổng hợp</strong> để thử nghiệm SQL (không dùng cho quyết định đầu tư).
+          </span>
+        </div>
+        <button id="dismissBannerBtn" class="btn-ghost" type="button" aria-label="Ẩn thông báo nguồn dữ liệu">Ẩn</button>
+      </div>
+
+      <section id="customPanel" style="display:none;">
+        <div class="context-strip strip-privacy">
+          <div class="strip-msg">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <span><strong>Riêng tư 100% Offline:</strong> Sao kê, nhật ký giao dịch hay file Excel cá nhân được nạp thẳng vào DuckDB cục bộ trên máy bạn, không gửi dữ liệu ra internet.</span>
+          </div>
+        </div>
+        <div class="upload-section">
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả file CSV, Excel, Parquet">
+            <div class="dz-info">
+              <span class="dz-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round"/>
+                  <polyline points="17 8 12 3 7 8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <line x1="12" y1="3" x2="12" y2="15" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div>
+                <div class="dz-title">Kéo thả file .csv, .tsv, .xlsx, .xls hoặc .parquet vào đây</div>
+                <div class="dz-sub">Tối đa 25 MB mỗi lần nạp — hỗ trợ nhiều bảng cùng lúc trong một phiên</div>
+              </div>
+            </div>
+            <span class="btn-sec">Chọn file từ máy</span>
+            <input id="fileInput" type="file" accept=".csv,.tsv,.xlsx,.xls,.parquet" style="display:none" />
+          </div>
+          <div class="upload-footer">
+            <div>
+              <div id="uploadStatus" class="upload-status">Chưa nạp bảng cá nhân nào.</div>
+              <div id="loadedPills" class="loaded-pills"></div>
+            </div>
+            <button id="resetTablesBtn" class="btn-sec" type="button">Xóa bảng tạm</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="composer-pane">
+        <div class="pane-header">
+          <h2 class="pane-title">Đặt câu hỏi phân tích bằng tiếng Việt</h2>
+          <span class="shortcut-hint">Nhấn <kbd>Ctrl</kbd> + <kbd>Enter</kbd> để chạy</span>
+        </div>
+        <textarea id="q" class="prompt-input" placeholder="Ví dụ: Đếm số mã chứng khoán trên sàn HOSE theo từng nhóm ngành..."></textarea>
+        <div class="examples-row">
+          <span class="examples-lbl">Gợi ý nhanh:</span>
+          <div id="exampleChips" style="display:contents;"></div>
+        </div>
+        <div class="composer-actions">
+          <div class="action-left">
+            <button id="runBtn" class="btn-primary" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <polygon points="6 3 20 12 6 21 6 3" stroke-linejoin="round"/>
+              </svg>
+              <span>Chạy truy vấn</span>
+            </button>
+            <button id="abortBtn" class="btn-sec btn-danger" type="button" style="display:none;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="6" y="6" width="12" height="12" rx="2"/>
+              </svg>
+              <span>Hủy</span>
+            </button>
+            <span id="timer" class="timer-text tabular"></span>
+          </div>
+          <span class="shortcut-hint">CPU Q4_K_M chạy hoàn toàn ngoại tuyến</span>
+        </div>
+      </section>
+
+      <section id="pipelineSection" class="pipeline-section" style="display:none;">
+        <div class="pipeline-rail">
+          <div class="pipeline-steps">
+            <div id="pipeGen" class="pipe-step"><span class="pipe-dot"></span><span>1. Sinh SQL (Qwen3-4B)</span></div>
+            <span class="pipe-arrow" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            <div id="pipeSafe" class="pipe-step"><span class="pipe-dot"></span><span>2. Kiểm duyệt an toàn</span></div>
+            <span class="pipe-arrow" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            <div id="pipeExec" class="pipe-step"><span class="pipe-dot"></span><span id="pipeExecTxt">3. Thực thi DuckDB</span></div>
+          </div>
+          <button id="toggleStreamBtn" class="btn-ghost" type="button" style="display:none;">Ẩn luồng token</button>
+        </div>
+        <div id="streamDrawer" class="stream-drawer" style="display:none;">
+          <div class="stream-head">
+            <span id="streamStage">Đang kết nối tới Ollama...</span>
+            <span class="tabular" id="streamCharCount">0 ký tự</span>
+          </div>
+          <pre id="streamTxt" class="stream-pre"></pre>
+        </div>
+      </section>
+
+      <section id="sqlPane" class="sql-pane" style="display:none;">
+        <div class="pane-header">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <span id="statusBadge"></span>
+            <span id="latencyText" class="meta-latency tabular"></span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
+            <button id="toggleReasonBtn" class="btn-sec" type="button">Xem lập luận</button>
+            <button id="reexecBtn" class="btn-sec" type="button" title="Chạy lại câu SQL vừa sửa (~5ms)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polygon points="6 3 20 12 6 21 6 3"/>
+              </svg>
+              <span>Chạy lại SQL</span>
+            </button>
+            <button id="copySqlBtn" class="btn-sec" type="button">Sao chép SQL</button>
+            <button id="exportCsvBtn" class="btn-sec" type="button">Xuất CSV</button>
+          </div>
+        </div>
+
+        <div id="reasoningPanel" class="reasoning-panel" style="display:none;"></div>
+
+        <div class="sql-editor-shell">
+          <div id="sqlGutter" class="sql-gutter tabular" aria-hidden="true">1</div>
+          <textarea id="sqlEdit" class="sql-edit" spellcheck="false" aria-label="Trình soạn thảo DuckDB SQL"></textarea>
+        </div>
+
+        <div id="errBox" class="err-box" style="display:none;"></div>
+      </section>
+
+      <section class="results-pane">
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M3 9h18M9 21V9"/>
+            </svg>
+          </div>
+          <h3 class="empty-title">Sẵn sàng truy vấn dữ liệu trên DuckDB</h3>
+          <p class="empty-desc">
+            Chọn một gợi ý câu hỏi phía trên để mô hình Qwen3-4B sinh SQL tự động, hoặc bấm <strong>Xem 20 dòng</strong> cạnh bất kỳ bảng nào ở thanh bên trái để kiểm tra dữ liệu tức thì trong ~5ms.
+          </p>
+        </div>
+
+        <div id="resultsContainer" style="display:none;">
+          <div class="results-toolbar">
+            <h2 class="pane-title">
+              <span>Kết quả truy vấn</span>
+              <span id="rowCountBadge" class="count-badge tabular">0 dòng</span>
+            </h2>
+            <div class="results-controls">
+              <input id="resultFilter" class="filter-input" type="search" placeholder="Lọc nhanh kết quả..." aria-label="Lọc nhanh trong bảng kết quả" />
+              <select id="chartColSelect" class="metric-select" aria-label="Chọn cột số cho biểu đồ" style="display:none;"></select>
+              <div class="view-switch" role="group" aria-label="Chế độ hiển thị kết quả">
+                <button id="viewTableBtn" class="view-btn active" type="button">Bảng</button>
+                <button id="viewChartBtn" class="view-btn" type="button">Biểu đồ</button>
+                <button id="viewBothBtn" class="view-btn" type="button">Cả hai</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="chartBox" class="chart-box" style="display:none;"></div>
+          <div id="tableBox" class="tbl-wrap"><table id="tbl"></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const MARKET_EXAMPLES = [
+  "Đếm số mã chứng khoán trên sàn HOSE theo từng nhóm ngành",
+  "Liệt kê 5 công bố thông tin gần nhất của mã FPT từ nguồn VSDC",
+  "Đếm số sự kiện cổ tức tiền mặt E1 trên sàn HOSE trong năm 2024 theo từng ngành"
+];
+const CUSTOM_EXAMPLES = [
+  "Đếm tổng số dòng và liệt kê 10 dòng đầu tiên trong bảng",
+  "Tính tổng theo từng nhóm cột phân loại và sắp xếp giảm dần top 10",
+  "Tìm 10 bản ghi có giá trị lớn nhất trong bảng"
+];
+
+let currentMode = "market";
+let lastCols = [];
+let lastRows = [];
+let sortState = { colIdx: -1, dir: "asc" };
+let viewMode = "both";
+let selectedChartCol = -1;
+let activeAbort = null;
+let streamVisible = false;
+let copyTimer = null;
+
+function esc(v) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function fmtCell(v) {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "number") {
+    if (!Number.isFinite(v)) return "";
+    if (Math.abs(v) >= 1000) return v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    return Number.isInteger(v) ? String(v) : v.toFixed(2);
+  }
+  return String(v);
+}
+
+function updateSqlGutter() {
+  const val = document.getElementById("sqlEdit").value || "";
+  const lines = Math.max(1, val.split("\n").length);
+  const nums = [];
+  for (let i = 1; i <= lines; i++) nums.push(String(i));
+  document.getElementById("sqlGutter").textContent = nums.join("\n");
+}
+
+function setRailTab(tab) {
+  const isSchema = tab === "schema";
+  document.getElementById("railTabSchema").classList.toggle("active", isSchema);
+  document.getElementById("railTabHistory").classList.toggle("active", !isSchema);
+  document.getElementById("railSchemaPanel").style.display = isSchema ? "block" : "none";
+  document.getElementById("railHistoryPanel").style.display = isSchema ? "none" : "block";
+}
+
+function toggleDrawer(forceOpen) {
+  const rail = document.getElementById("explorerRail");
+  const back = document.getElementById("drawerBackdrop");
+  const open = typeof forceOpen === "boolean" ? forceOpen : !rail.classList.contains("open");
+  rail.classList.toggle("open", open);
+  back.classList.toggle("open", open);
+}
+
+function setMode(m) {
+  currentMode = m;
+  document.getElementById("tabMarket").classList.toggle("active", m === "market");
+  document.getElementById("tabCustom").classList.toggle("active", m === "custom");
+  const banner = document.getElementById("marketBanner");
+  if (m === "market") {
+    banner.style.display = banner.dataset.dismissed === "1" ? "none" : "flex";
+  } else {
+    banner.style.display = "none";
+  }
+  document.getElementById("customPanel").style.display = m === "custom" ? "block" : "none";
+  const qEl = document.getElementById("q");
+  qEl.placeholder = m === "market"
+    ? "Ví dụ: Đếm số mã chứng khoán trên sàn HOSE theo từng nhóm ngành..."
+    : "Ví dụ: Tính tổng chi tiêu theo danh mục hoặc tìm 10 giao dịch lớn nhất...";
+  renderExamples();
+  loadSchema();
+}
+
+function renderExamples() {
+  const arr = currentMode === "market" ? MARKET_EXAMPLES : CUSTOM_EXAMPLES;
+  const host = document.getElementById("exampleChips");
+  host.innerHTML = arr.map((t, i) => `<button class="example-chip" type="button" data-idx="${i}">${esc(t)}</button>`).join("");
+  host.querySelectorAll(".example-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      document.getElementById("q").value = arr[idx] || "";
+      document.getElementById("q").focus();
+    });
+  });
+}
+
+async function checkHealth() {
+  const dot = document.getElementById("healthDot");
+  const txt = document.getElementById("healthTxt");
+  try {
+    const r = await fetch("/health");
+    const h = await r.json();
+    const models = Array.isArray(h.models_loaded) ? h.models_loaded : [];
+    const target = String(h.model || "");
+    const modelFound = !target || models.some(m => m === target || m.startsWith(target + ":"));
+    if (h.ok && modelFound) {
+      dot.className = "health-dot ok";
+      txt.textContent = `Sẵn sàng (${target})`;
+    } else if (h.ok && !modelFound) {
+      dot.className = "health-dot warn";
+      txt.textContent = `Thiếu model (${target})`;
+    } else {
+      dot.className = "health-dot bad";
+      txt.textContent = !h.ollama_ok ? "Ollama chưa chạy" : "Lỗi DuckDB";
+    }
+    if (Array.isArray(h.custom_tables) && h.custom_tables.length) {
+      renderLoadedPills(h.custom_tables);
+      document.getElementById("uploadStatus").textContent = `Đang nạp ${h.custom_tables.length} bảng cá nhân trong phiên.`;
+    }
+  } catch (e) {
+    dot.className = "health-dot bad";
+    txt.textContent = "Mất kết nối server";
+  }
+}
+
+function renderLoadedPills(names) {
+  const box = document.getElementById("loadedPills");
+  box.innerHTML = (names || []).map(n => `<span class="tbl-pill">${esc(n)}</span>`).join("");
+}
+
+function insertIdentifier(name) {
+  const sqlPaneVisible = document.getElementById("sqlPane").style.display !== "none";
+  const target = sqlPaneVisible ? document.getElementById("sqlEdit") : document.getElementById("q");
+  const start = target.selectionStart ?? target.value.length;
+  const end = target.selectionEnd ?? target.value.length;
+  const before = target.value.slice(0, start);
+  const after = target.value.slice(end);
+  const needsSpace = before.length > 0 && !/[\s,(."]$/.test(before);
+  const snippet = (needsSpace ? " " : "") + name;
+  target.value = before + snippet + after;
+  target.focus();
+  const pos = start + snippet.length;
+  target.setSelectionRange(pos, pos);
+  if (sqlPaneVisible) updateSqlGutter();
+  if (window.innerWidth <= 960) toggleDrawer(false);
+}
+
+async function previewTable(tblName) {
+  const safeIdent = '"' + String(tblName).replace(/"/g, '""') + '"';
+  const sql = `SELECT * FROM ${safeIdent} LIMIT 20`;
+  document.getElementById("sqlPane").style.display = "block";
+  document.getElementById("sqlEdit").value = sql;
+  updateSqlGutter();
+  setPipelineState({ gen: "done", safe: "done", exec: "running", execText: "3. Đang xem nhanh..." });
+  if (window.innerWidth <= 960) toggleDrawer(false);
+  await runSqlString(sql, `Xem trước 20 dòng đầu của bảng ${tblName}`);
+}
+
+async function loadSchema() {
+  const body = document.getElementById("schemaBody");
+  const countEl = document.getElementById("schemaCount");
+  try {
+    const r = await fetch("/schema?mode=" + encodeURIComponent(currentMode));
+    const d = await r.json();
+    const tables = Array.isArray(d.tables) ? d.tables : [];
+    countEl.textContent = String(tables.length);
+    if (currentMode === "custom") {
+      renderLoadedPills(tables.map(t => t.name));
+    }
+    if (!tables.length) {
+      body.innerHTML = currentMode === "custom"
+        ? '<div class="rail-hint">Chưa có bảng nào. Kéo thả file CSV hoặc Excel ở khung bên phải để bắt đầu.</div>'
+        : '<div class="rail-hint">Không tìm thấy bảng dữ liệu.</div>';
+      return;
+    }
+    body.innerHTML = tables.map((t, idx) => {
+      const tag = currentMode === "market"
+        ? (t.is_synthetic
+            ? '<span class="tag-prov tag-synth">TỔNG HỢP</span>'
+            : '<span class="tag-prov tag-real">THẬT</span>')
+        : '<span class="tag-prov tag-real">OFFLINE</span>';
+      const colsHtml = (t.columns || []).map(c =>
+        `<button class="col-item" type="button" data-col="${esc(c.name)}" title="Chèn cột ${esc(c.name)}">` +
+          `<span class="col-name">${esc(c.name)}</span>` +
+          `<span class="col-type">${esc(c.type)}</span>` +
+        `</button>`
+      ).join("");
+      return `
+        <details class="schema-table" ${idx < 2 ? "open" : ""}>
+          <summary class="schema-summary">
+            <span class="schema-name-wrap">
+              <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              <span class="schema-name" title="${esc(t.name)}">${esc(t.name)}</span>
+            </span>
+            <span class="schema-meta">
+              <span class="row-mini tabular">${Number(t.row_count || 0).toLocaleString("en-US")}</span>
+              ${tag}
+            </span>
+          </summary>
+          <div class="schema-body">
+            <div class="schema-actions">
+              <button class="preview-btn" type="button" data-preview="${esc(t.name)}">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <span>Xem 20 dòng (~5ms)</span>
+              </button>
+            </div>
+            <div class="col-list">${colsHtml}</div>
+          </div>
+        </details>`;
+    }).join("");
+
+    body.querySelectorAll("[data-preview]").forEach(btn => {
+      btn.addEventListener("click", () => previewTable(btn.dataset.preview));
+    });
+    body.querySelectorAll("[data-col]").forEach(btn => {
+      btn.addEventListener("click", () => insertIdentifier(btn.dataset.col));
+    });
+  } catch (e) {
+    body.textContent = "Lỗi tải cấu trúc bảng: " + e;
+  }
+}
+
+async function handleFiles(files) {
+  if (!files || !files.length) return;
+  const file = files[0];
+  const fileInput = document.getElementById("fileInput");
+  const statusEl = document.getElementById("uploadStatus");
+  statusEl.textContent = `Đang nạp ${file.name}...`;
+  try {
+    const b64 = await new Promise((resolve, reject) => {
+      const rd = new FileReader();
+      rd.onload = () => resolve(String(rd.result).split(",")[1] || "");
+      rd.onerror = reject;
+      rd.readAsDataURL(file);
+    });
+    const r = await fetch("/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ filename: file.name, content_base64: b64 })
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      statusEl.textContent = "Lỗi nạp file: " + (d.detail || r.status);
+      return;
+    }
+    statusEl.textContent = `Đã nạp bảng "${d.table_name}" (${Number(d.row_count || 0).toLocaleString("en-US")} dòng, ${(d.columns || []).length} cột).`;
+    setRailTab("schema");
+    await loadSchema();
+    checkHealth();
+  } catch (e) {
+    statusEl.textContent = "Lỗi đọc hoặc gửi file: " + e;
+  } finally {
+    fileInput.value = "";
+  }
+}
+
+async function resetCustomTables() {
+  await fetch("/upload/reset", { method: "POST" });
+  document.getElementById("uploadStatus").textContent = "Đã xóa sạch các bảng tạm.";
+  renderLoadedPills([]);
+  loadSchema();
+  checkHealth();
+}
+
+function setPipelineState(cfg) {
+  const sec = document.getElementById("pipelineSection");
+  sec.style.display = "block";
+  const applyStep = (id, state) => {
+    const el = document.getElementById(id);
+    el.classList.remove("running", "done", "warn", "err");
+    if (state) el.classList.add(state);
+  };
+  applyStep("pipeGen", cfg.gen);
+  applyStep("pipeSafe", cfg.safe);
+  applyStep("pipeExec", cfg.exec);
+  if (cfg.execText) document.getElementById("pipeExecTxt").textContent = cfg.execText;
+}
+
+function getNumericColumnIndices(cols, rows) {
+  if (!cols.length || !rows.length) return [];
+  const res = [];
+  for (let i = 0; i < cols.length; i++) {
+    let seenNum = false;
+    let allValid = true;
+    for (const r of rows) {
+      const v = r[i];
+      if (v === null || v === undefined) continue;
+      if (typeof v === "number" && Number.isFinite(v)) seenNum = true;
+      else { allValid = false; break; }
+    }
+    if (seenNum && allValid) res.push(i);
+  }
+  return res;
+}
+
+function getFilteredRows() {
+  const q = (document.getElementById("resultFilter").value || "").trim().toLowerCase();
+  let rows = lastRows.map((r, i) => ({ row: r, idx: i }));
+  if (q) {
+    rows = rows.filter(item => item.row.some(c => String(c ?? "").toLowerCase().includes(q)));
+  }
+  if (sortState.colIdx >= 0 && sortState.colIdx < lastCols.length) {
+    const ci = sortState.colIdx;
+    const mul = sortState.dir === "asc" ? 1 : -1;
+    rows.sort((a, b) => {
+      const va = a.row[ci], vb = b.row[ci];
+      const na = va === null || va === undefined;
+      const nb = vb === null || vb === undefined;
+      if (na && nb) return 0;
+      if (na) return 1;
+      if (nb) return -1;
+      if (typeof va === "number" && typeof vb === "number") return (va - vb) * mul;
+      return String(va).localeCompare(String(vb), "vi") * mul;
+    });
+  }
+  return rows.map(item => item.row);
+}
+
+function renderChart(cols, rows) {
+  const box = document.getElementById("chartBox");
+  const numCols = getNumericColumnIndices(cols, rows);
+  const candidateCols = numCols.filter(i => i > 0);
+  const canChart = cols.length >= 2 && rows.length >= 2 && rows.length <= 25 && candidateCols.length > 0;
+  if (!canChart || viewMode === "table") {
+    box.style.display = "none";
+    return;
+  }
+  const numIdx = candidateCols.includes(selectedChartCol) ? selectedChartCol : candidateCols[0];
+  const vals = rows.map(r => (typeof r[numIdx] === "number" ? r[numIdx] : 0));
+  const maxAbs = Math.max(...vals.map(v => Math.abs(v)), 1e-9);
+
+  const labelW = 190;
+  const barAreaW = 350;
+  const rowH = 26;
+  const padTop = 10;
+  const totalH = rows.length * rowH + padTop + 8;
+
+  const gridLines = [0.25, 0.5, 0.75, 1].map(f => {
+    const gx = labelW + Math.round(f * barAreaW);
+    return `<line x1="${gx}" y1="4" x2="${gx}" y2="${totalH - 6}" stroke="#1E2836" stroke-dasharray="3 3" />`;
+  }).join("");
+
+  const bars = rows.map((r, idx) => {
+    const v = typeof r[numIdx] === "number" ? r[numIdx] : 0;
+    const w = Math.max(3, Math.round((Math.abs(v) / maxAbs) * barAreaW));
+    const y = idx * rowH + padTop;
+    const fill = v >= 0 ? "#10B981" : "#EF4444";
+    const fullLabel = String(r[0] ?? "(NULL)");
+    const shortLabel = fullLabel.length > 24 ? fullLabel.slice(0, 23) + "…" : fullLabel;
+    return `<g>` +
+      `<title>${esc(fullLabel)}: ${esc(fmtCell(v))}</title>` +
+      `<text x="6" y="${y + 14}" fill="#EDF2F7" font-size="11.5" font-family="Segoe UI, system-ui, sans-serif">${esc(shortLabel)}</text>` +
+      `<rect x="${labelW}" y="${y + 3}" width="${w}" height="15" rx="3" fill="${fill}" opacity="0.9" />` +
+      `<text x="${labelW + w + 8}" y="${y + 14}" fill="#9FB0C3" font-size="11.5" font-family="Cascadia Code, Consolas, monospace">${esc(fmtCell(v))}</text>` +
+    `</g>`;
+  }).join("");
+
+  box.innerHTML =
+    `<div class="chart-head"><span>Biểu đồ so sánh theo cột <strong style="color:var(--ink-primary)">${esc(cols[numIdx])}</strong></span><span class="tabular">${rows.length} mục</span></div>` +
+    `<svg viewBox="0 0 680 ${totalH}" width="100%" role="img" aria-label="Biểu đồ thanh theo ${esc(cols[numIdx])}">${gridLines}${bars}</svg>`;
+  box.style.display = "block";
+}
+
+function renderDataView() {
+  const rows = getFilteredRows();
+  document.getElementById("rowCountBadge").textContent =
+    rows.length === lastRows.length ? `${rows.length} dòng` : `${rows.length} / ${lastRows.length} dòng`;
+
+  const numCols = getNumericColumnIndices(lastCols, lastRows);
+  const chartCandidates = numCols.filter(i => i > 0);
+  const canChart = lastCols.length >= 2 && rows.length >= 2 && rows.length <= 25 && chartCandidates.length > 0;
+
+  const sel = document.getElementById("chartColSelect");
+  if (canChart && chartCandidates.length > 1) {
+    if (!chartCandidates.includes(selectedChartCol)) selectedChartCol = chartCandidates[0];
+    sel.innerHTML = chartCandidates.map(ci => `<option value="${ci}" ${ci === selectedChartCol ? "selected" : ""}>Biểu đồ: ${esc(lastCols[ci])}</option>`).join("");
+    sel.style.display = "inline-block";
+  } else {
+    sel.style.display = "none";
+  }
+
+  document.getElementById("viewChartBtn").disabled = !canChart;
+  document.getElementById("viewBothBtn").disabled = !canChart;
+  const effectiveView = canChart ? viewMode : "table";
+  document.getElementById("viewTableBtn").classList.toggle("active", effectiveView === "table");
+  document.getElementById("viewChartBtn").classList.toggle("active", effectiveView === "chart");
+  document.getElementById("viewBothBtn").classList.toggle("active", effectiveView === "both");
+
+  if (effectiveView === "table") {
+    document.getElementById("chartBox").style.display = "none";
+  } else {
+    renderChart(lastCols, rows);
+  }
+
+  const tblBox = document.getElementById("tableBox");
+  tblBox.style.display = effectiveView === "chart" ? "none" : "block";
+  const tbl = document.getElementById("tbl");
+
+  if (!lastCols.length) {
+    tbl.innerHTML = "";
+    return;
+  }
+
+  // Determine which numeric columns have mixed +/- signs so we only tint signed metrics cleanly
+  const hasMixedSign = {};
+  for (const ci of numCols) {
+    let pos = false, neg = false;
+    for (const r of lastRows) {
+      if (typeof r[ci] === "number") {
+        if (r[ci] > 0) pos = true;
+        if (r[ci] < 0) neg = true;
+      }
+    }
+    hasMixedSign[ci] = pos && neg;
+  }
+
+  const thead = "<thead><tr>" + lastCols.map((c, ci) => {
+    const isNum = numCols.includes(ci);
+    const active = sortState.colIdx === ci;
+    const ariaSort = active ? (sortState.dir === "asc" ? "ascending" : "descending") : "none";
+    const arrow = active
+      ? (sortState.dir === "asc"
+          ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="18 15 12 9 6 15"/></svg>'
+          : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>')
+      : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.4"><path d="M8 9l4-4 4 4M16 15l-4 4-4-4"/></svg>';
+    return `<th aria-sort="${ariaSort}"><button class="th-sort-btn ${isNum ? "num-col" : ""}" type="button" data-sort="${ci}"><span>${esc(c)}</span>${arrow}</button></th>`;
+  }).join("") + "</tr></thead>";
+
+  const tbody = rows.length
+    ? "<tbody>" + rows.map(r => "<tr>" + r.map((v, ci) => {
+        if (v === null || v === undefined) return `<td><span class="null-chip">NULL</span></td>`;
+        if (typeof v === "number" && Number.isFinite(v)) {
+          const signCls = v < 0 ? " val-neg" : (hasMixedSign[ci] && v > 0 ? " val-pos" : "");
+          return `<td class="num-col${signCls}">${esc(fmtCell(v))}</td>`;
+        }
+        const txt = String(v);
+        return `<td title="${esc(txt)}">${esc(txt)}</td>`;
+      }).join("") + "</tr>").join("") + "</tbody>"
+    : `<tbody><tr><td colspan="${lastCols.length}" style="text-align:center;color:var(--ink-muted);padding:20px;">Không có dòng dữ liệu nào khớp.</td></tr></tbody>`;
+
+  tbl.innerHTML = thead + tbody;
+  tbl.querySelectorAll("[data-sort]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ci = Number(btn.dataset.sort);
+      if (sortState.colIdx === ci) {
+        sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+      } else {
+        sortState = { colIdx: ci, dir: "asc" };
+      }
+      renderDataView();
+    });
+  });
+}
+
+function renderResult(d, elapsedSec) {
+  document.getElementById("sqlPane").style.display = "block";
+  document.getElementById("emptyState").style.display = "none";
+  document.getElementById("resultsContainer").style.display = "block";
+
+  const st = document.getElementById("statusBadge");
+  if (d.abstained) {
+    st.innerHTML = '<span class="status-badge sb-warn">Từ chối an toàn (Ngoài phạm vi bảng)</span>';
+    setPipelineState({ gen: "done", safe: "done", exec: "warn", execText: "3. Từ chối an toàn" });
+  } else if (d.ok && d.repaired) {
+    st.innerHTML = '<span class="status-badge sb-warn">Tự sửa Turn 2 thành công</span>';
+    setPipelineState({ gen: "done", safe: "done", exec: "warn", execText: "3. Tự sửa Turn 2" });
+  } else if (d.ok) {
+    st.innerHTML = '<span class="status-badge sb-ok">Thực thi thành công</span>';
+    setPipelineState({ gen: "done", safe: "done", exec: "done", execText: d.cached ? "3. Cache Hit" : "3. Thực thi DuckDB" });
+  } else {
+    st.innerHTML = '<span class="status-badge sb-err">Lỗi truy vấn</span>';
+    setPipelineState({ gen: "done", safe: d.error && String(d.error).includes("SafetyError") ? "err" : "done", exec: "err", execText: "3. Lỗi thực thi" });
+  }
+
+  document.getElementById("latencyText").textContent = (d.cached ? "Cache hit · " : "") + `${elapsedSec}s`;
+
+  const reasonText = (d.reasoning || "").trim();
+  const reasonEl = document.getElementById("reasoningPanel");
+  const toggleReasonBtn = document.getElementById("toggleReasonBtn");
+  reasonEl.textContent = reasonText || "Không có ghi chú lập luận.";
+  toggleReasonBtn.style.display = reasonText ? "inline-flex" : "none";
+  if (!reasonText) reasonEl.style.display = "none";
+
+  document.getElementById("sqlEdit").value = d.sql || "";
+  updateSqlGutter();
+
+  const errBox = document.getElementById("errBox");
+  if (d.error) {
+    errBox.style.display = "block";
+    errBox.textContent = d.error;
+  } else {
+    errBox.style.display = "none";
+  }
+
+  lastCols = Array.isArray(d.cols) ? d.cols : [];
+  lastRows = Array.isArray(d.rows) ? d.rows : [];
+  sortState = { colIdx: -1, dir: "asc" };
+  selectedChartCol = -1;
+  document.getElementById("resultFilter").value = "";
+  renderDataView();
+}
+
+function saveHistory(q, mode) {
+  const arr = JSON.parse(localStorage.getItem("vifinsql_hist") || "[]").filter(x => x.q !== q);
+  arr.unshift({ q, mode, ts: new Date().toLocaleTimeString("vi-VN") });
+  localStorage.setItem("vifinsql_hist", JSON.stringify(arr.slice(0, 20)));
+  renderHistory();
+}
+
+function renderHistory() {
+  const arr = JSON.parse(localStorage.getItem("vifinsql_hist") || "[]");
+  document.getElementById("histCount").textContent = String(arr.length);
+  const box = document.getElementById("histList");
+  if (!arr.length) {
+    box.innerHTML = '<div class="rail-hint">Chưa có lịch sử truy vấn.</div>';
+    return;
+  }
+  box.innerHTML = arr.map((x, idx) =>
+    `<button class="hist-item" type="button" data-hist="${idx}">` +
+      `<div class="hist-head"><span class="hist-mode">${x.mode === "custom" ? "Cá nhân" : "Thị trường"}</span><span class="tabular">${esc(x.ts)}</span></div>` +
+      `<div class="hist-q">${esc(x.q)}</div>` +
+    `</button>`
+  ).join("");
+  box.querySelectorAll("[data-hist]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const item = arr[Number(btn.dataset.hist)];
+      if (!item) return;
+      if (item.mode !== currentMode) setMode(item.mode);
+      document.getElementById("q").value = item.q;
+      document.getElementById("q").focus();
+      if (window.innerWidth <= 960) toggleDrawer(false);
+    });
+  });
+}
+
+function setStreamVisibility(show) {
+  streamVisible = show;
+  document.getElementById("streamDrawer").style.display = show ? "block" : "none";
+  const btn = document.getElementById("toggleStreamBtn");
+  btn.style.display = "inline-flex";
+  btn.textContent = show ? "Ẩn luồng token" : "Hiện luồng token";
+}
+
+async function runStreamQuery() {
+  const q = document.getElementById("q").value.trim();
+  if (!q) return;
+
+  if (activeAbort) activeAbort.abort();
+  activeAbort = new AbortController();
+
+  const runBtn = document.getElementById("runBtn");
+  const abortBtn = document.getElementById("abortBtn");
+  const timerEl = document.getElementById("timer");
+  const sTxt = document.getElementById("streamTxt");
+  const sStage = document.getElementById("streamStage");
+  const sChars = document.getElementById("streamCharCount");
+
+  runBtn.disabled = true;
+  abortBtn.style.display = "inline-flex";
+  sTxt.textContent = "";
+  sChars.textContent = "0 ký tự";
+  sStage.textContent = "Đang khởi tạo truy vấn...";
+  setPipelineState({ gen: "running", safe: "", exec: "", execText: "3. Thực thi DuckDB" });
+  setStreamVisibility(true);
+
+  const t0 = performance.now();
+  const iv = setInterval(() => {
+    timerEl.textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s";
+  }, 200);
+
+  try {
+    const res = await fetch("/query/stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q, max_repair_turns: 1, mode: currentMode }),
+      signal: activeAbort.signal
+    });
+    if (!res.ok) {
+      const errObj = await res.json().catch(() => ({ detail: res.statusText }));
+      renderResult({ ok: false, error: `HTTP ${res.status}: ${errObj.detail || res.statusText}` }, ((performance.now() - t0) / 1000).toFixed(2));
+      return;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const events = buf.split("\n\n");
+      buf = events.pop() || "";
+      for (const block of events) {
+        let evName = "message", dataStr = "";
+        for (const ln of block.split("\n")) {
+          if (ln.startsWith("event: ")) evName = ln.slice(7).trim();
+          else if (ln.startsWith("data: ")) dataStr += (dataStr ? "\n" : "") + ln.slice(6);
+        }
+        if (!dataStr) continue;
+        const payload = JSON.parse(dataStr);
+        if (evName === "status") {
+          sStage.textContent = payload.message || payload.stage || "Đang xử lý...";
+          if (payload.stage === "turn1") {
+            setPipelineState({ gen: "running", safe: "", exec: "", execText: "3. Thực thi DuckDB" });
+          } else if (payload.stage === "duckdb" || payload.stage === "executing") {
+            setPipelineState({ gen: "done", safe: "done", exec: "running", execText: "3. Đang chạy DuckDB..." });
+          } else if (payload.stage === "turn2" || payload.stage === "repairing") {
+            setPipelineState({ gen: "running", safe: "warn", exec: "warn", execText: "3. Đang tự sửa Turn 2..." });
+          } else if (payload.stage === "cache_hit") {
+            setPipelineState({ gen: "done", safe: "done", exec: "done", execText: "3. Cache Hit" });
+          }
+        } else if (evName === "reset") {
+          sTxt.textContent += `\n\n--- Turn 2 Repair (${payload.prev_error}) ---\n`;
+          setPipelineState({ gen: "running", safe: "warn", exec: "warn", execText: "3. Tự sửa Turn 2..." });
+        } else if (evName === "token") {
+          sTxt.textContent += payload.delta || "";
+          sChars.textContent = `${sTxt.textContent.length} ký tự`;
+          sTxt.scrollTop = sTxt.scrollHeight;
+        } else if (evName === "error") {
+          renderResult({ ok: false, error: payload.detail || "Stream error" }, ((performance.now() - t0) / 1000).toFixed(2));
+        } else if (evName === "result") {
+          renderResult(payload, ((performance.now() - t0) / 1000).toFixed(2));
+          saveHistory(q, currentMode);
+          setStreamVisibility(false);
+        }
+      }
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") {
+      sStage.textContent = "Đã hủy truy vấn theo yêu cầu.";
+      setPipelineState({ gen: "warn", safe: "", exec: "warn", execText: "3. Đã hủy" });
+    } else {
+      renderResult({ ok: false, error: "Lỗi kết nối API: " + e }, ((performance.now() - t0) / 1000).toFixed(2));
+    }
+  } finally {
+    clearInterval(iv);
+    timerEl.textContent = "";
+    runBtn.disabled = false;
+    abortBtn.style.display = "none";
+    activeAbort = null;
+  }
+}
+
+async function runSqlString(sql, reasoningOverride) {
+  const t0 = performance.now();
+  try {
+    const res = await fetch("/execute", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sql, mode: currentMode })
+    });
+    const d = await res.json();
+    const sec = ((performance.now() - t0) / 1000).toFixed(3);
+    if (!res.ok) {
+      document.getElementById("sqlPane").style.display = "block";
+      const errBox = document.getElementById("errBox");
+      errBox.style.display = "block";
+      errBox.textContent = d.detail || "Execute failed";
+      setPipelineState({ gen: "done", safe: "err", exec: "err", execText: "3. Lỗi thực thi" });
+      return;
+    }
+    const reasonText = typeof reasoningOverride === "string"
+      ? reasoningOverride
+      : document.getElementById("reasoningPanel").textContent;
+    renderResult({
+      ok: d.ok, abstained: false, repaired: false,
+      reasoning: reasonText,
+      sql: d.sql, cols: d.cols, rows: d.rows, error: d.error
+    }, sec);
+  } catch (e) {
+    const errBox = document.getElementById("errBox");
+    errBox.style.display = "block";
+    errBox.textContent = "Lỗi thực thi SQL: " + e;
+  }
+}
+
+function runEditedSql() {
+  const sql = document.getElementById("sqlEdit").value.trim();
+  if (!sql) return;
+  runSqlString(sql);
+}
+
+async function copySql() {
+  const txt = document.getElementById("sqlEdit").value || "";
+  if (!txt) return;
+  try {
+    await navigator.clipboard.writeText(txt);
+    const btn = document.getElementById("copySqlBtn");
+    btn.textContent = "Đã chép";
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { btn.textContent = "Sao chép SQL"; }, 1800);
+  } catch (_) {}
+}
+
+function exportCsv() {
+  if (!lastCols.length) return;
+  const csvCell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const rows = getFilteredRows();
+  const csv = [lastCols.map(csvCell).join(","), ...rows.map(r => r.map(csvCell).join(","))].join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "vifinsql_export.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Event bindings
+document.getElementById("mobileNavBtn").addEventListener("click", () => toggleDrawer());
+document.getElementById("mobileCloseRailBtn").addEventListener("click", () => toggleDrawer(false));
+document.getElementById("drawerBackdrop").addEventListener("click", () => toggleDrawer(false));
+document.getElementById("tabMarket").addEventListener("click", () => setMode("market"));
+document.getElementById("tabCustom").addEventListener("click", () => setMode("custom"));
+document.getElementById("railTabSchema").addEventListener("click", () => setRailTab("schema"));
+document.getElementById("railTabHistory").addEventListener("click", () => setRailTab("history"));
+document.getElementById("refreshSchemaBtn").addEventListener("click", () => loadSchema());
+document.getElementById("clearHistBtn").addEventListener("click", () => {
+  localStorage.removeItem("vifinsql_hist");
+  renderHistory();
+});
+document.getElementById("dismissBannerBtn").addEventListener("click", () => {
+  const b = document.getElementById("marketBanner");
+  b.dataset.dismissed = "1";
+  b.style.display = "none";
+});
+
+const dz = document.getElementById("dropzone");
+const fileInput = document.getElementById("fileInput");
+dz.addEventListener("click", () => fileInput.click());
+dz.addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+});
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+dz.addEventListener("drop", e => {
+  e.preventDefault();
+  dz.classList.remove("drag");
+  handleFiles(e.dataTransfer.files);
+});
+fileInput.addEventListener("change", () => handleFiles(fileInput.files));
+document.getElementById("resetTablesBtn").addEventListener("click", resetCustomTables);
+
+document.getElementById("runBtn").addEventListener("click", runStreamQuery);
+document.getElementById("abortBtn").addEventListener("click", () => { if (activeAbort) activeAbort.abort(); });
+document.getElementById("q").addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runStreamQuery(); }
+});
+
+document.getElementById("toggleStreamBtn").addEventListener("click", () => setStreamVisibility(!streamVisible));
+document.getElementById("toggleReasonBtn").addEventListener("click", () => {
+  const rp = document.getElementById("reasoningPanel");
+  const open = rp.style.display === "none";
+  rp.style.display = open ? "block" : "none";
+  document.getElementById("toggleReasonBtn").textContent = open ? "Ẩn lập luận" : "Xem lập luận";
+});
+document.getElementById("reexecBtn").addEventListener("click", runEditedSql);
+document.getElementById("copySqlBtn").addEventListener("click", copySql);
+document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+
+const sqlEditEl = document.getElementById("sqlEdit");
+sqlEditEl.addEventListener("input", updateSqlGutter);
+sqlEditEl.addEventListener("scroll", () => {
+  document.getElementById("sqlGutter").scrollTop = sqlEditEl.scrollTop;
+});
+sqlEditEl.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runEditedSql(); }
+});
+
+document.getElementById("resultFilter").addEventListener("input", renderDataView);
+document.getElementById("chartColSelect").addEventListener("change", e => {
+  selectedChartCol = Number(e.target.value);
+  renderDataView();
+});
+document.getElementById("viewTableBtn").addEventListener("click", () => { viewMode = "table"; renderDataView(); });
+document.getElementById("viewChartBtn").addEventListener("click", () => { viewMode = "chart"; renderDataView(); });
+document.getElementById("viewBothBtn").addEventListener("click", () => { viewMode = "both"; renderDataView(); });
+
+// Init
+renderExamples();
+renderHistory();
+checkHealth();
+loadSchema();
+updateSqlGutter();
+</script>
+</body>
+</html>

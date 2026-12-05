@@ -1,0 +1,10 @@
+{
+  "n_queries": 2,
+  "endpoint": "http://127.0.0.1:11434",
+  "model": "vifinsql-qwen3-4b",
+  "exec_success_rate": 1.0,
+  "repaired_count": 1,
+  "p50_ms": 81341.49,
+  "p95_ms": 133566.98,
+  "mean_tok_per_s": 7.36
+}

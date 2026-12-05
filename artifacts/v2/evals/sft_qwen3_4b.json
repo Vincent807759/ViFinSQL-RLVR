@@ -1,0 +1,94 @@
+{
+  "n_total": 100,
+  "multi_db_ex": 0.17,
+  "semantic_multi_db_ex": 0.18,
+  "primary_ex": 0.17,
+  "exec_rate": 0.63,
+  "safe_rate": 0.94,
+  "format_rate": 0.99,
+  "mean_reward": 0.4935,
+  "tiers": {
+    "disclosures_joins": {
+      "n": 25,
+      "multi_db_ex": 0.04,
+      "semantic_multi_db_ex": 0.04,
+      "primary_ex": 0.04,
+      "exec_rate": 0.64,
+      "format_rate": 0.96
+    },
+    "error_repair": {
+      "n": 15,
+      "multi_db_ex": 0.4667,
+      "semantic_multi_db_ex": 0.4667,
+      "primary_ex": 0.4667,
+      "exec_rate": 0.6667,
+      "format_rate": 1.0
+    },
+    "pit_asof_jargon": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "semantic_multi_db_ex": 0.0,
+      "primary_ex": 0.0,
+      "exec_rate": 0.52,
+      "format_rate": 1.0
+    },
+    "unanswerable": {
+      "n": 10,
+      "multi_db_ex": 0.9,
+      "semantic_multi_db_ex": 0.9,
+      "primary_ex": 0.9,
+      "exec_rate": 0.9,
+      "format_rate": 1.0
+    },
+    "window_analytics": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "semantic_multi_db_ex": 0.04,
+      "primary_ex": 0.0,
+      "exec_rate": 0.6,
+      "format_rate": 1.0
+    }
+  },
+  "error_taxonomy": {
+    "wrong_result": 41,
+    "ok_abstention": 9,
+    "ok_exact_multi_db": 8,
+    "exec_error:BinderException: Binder Error: Missing ASOF JOIN inequality": 6,
+    "unsafe:sqlglot_parse_error:ParseError": 4,
+    "empty_result": 4,
+    "exec_error:BinderException: Binder Error: Table \"d\" does not have a column named \"announced_date\"\n\nCandidate bindings: : \"trade_date\"\n\nLINE 1: ... dp.trade_date WHERE d.has_e4 = TRUE AND d.source = 'VSDC' AND d.announced_date >= DATE '2024-01-01' ORDER BY d.trade_date...\n                                                                          ^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Ambiguous reference to column name \"ticker\" (use: 'vol_per_share.ticker' or 'issuers.ticker')\n\nLINE 1: ..._prices WHERE EXTRACT(YEAR FROM trade_date) = 2024) SELECT ticker, is_vn30, exchange, AVG(vol_vnd_per_share) AS avg_vo...\n                                                                      ^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: window functions are not allowed in window definitions": 1,
+    "exec_error:BinderException: Binder Error: Table \"f\" does not have a column named \"volume\"\n\nCandidate bindings: : \"roe\"\n\nLINE 1: SELECT f.ticker, ROUND(AVG(f.roe), 2) AS avg_roe, SUM(f.volume) AS total_volume FROM financials_quarterly f JOIN...\n                                                              ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"announced_date\" not found in FROM clause!\nCandidate bindings: \"trade_date\", \"source\", \"posted_utc\", \"disclosure_id\", \"exchange\"\n\nLINE 1: ... disclosures WHERE has_e1 = TRUE AND has_e2 = TRUE ORDER BY announced_date DESC LIMIT 15\n                                                                       ^^^^^^^^^^^^^^": 1,
+    "unsafe:empty_sql": 1,
+    "exec_error:BinderException: Binder Error: Table \"ca\" does not have a column named \"has_e1\"\n\nCandidate bindings: : \"cash_div_vnd\"\n\nLINE 1: ... AND ca.ex_date = dp.trade_date WHERE ca.event_code = 'E1' AND ca.has_e1 = TRUE ORDER BY dp.value_vnd DESC LIMIT 15\n                                                                          ^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Table \"d\" does not have a column named \"event_code\"\n\nCandidate bindings: : \"ticker\"\n\nLINE 1: ... issuers i ON d.ticker = i.ticker WHERE d.source = 'VSDC' AND d.event_code = 'E1' AND i.ticker NOT IN (SELECT ticker FROM...\n                                                                         ^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Ambiguous reference to column name \"ticker\" (use: 'ca.ticker' or 'd.ticker')\n\nLINE 1: SELECT disclosure_id, ticker, MAX(cash_div_vnd) - MIN(cash_div_vnd) AS max_min_ca...\n                              ^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: syntax error at or near \"QUALIFY\"\n\nLINE 1: ... ranked_prices ORDER BY sector ASC, avg_20d_value_vnd DESC QUALIFY ROW_NUMBER() OVER (PARTITION BY sector ORDER BY...\n                                                                      ^^^^^^^": 1,
+    "ok_semantic_multi_db": 1,
+    "exec_error:BinderException: Binder Error: Ambiguous reference to column name \"ticker\" (use: 'dp.ticker' or 'fe.ticker')\n\nLINE 1: ... BETWEEN DATE '2024-01-01' AND DATE '2024-12-31') SELECT ticker, announced_date, LAG(close, 5) OVER (PARTITION BY...\n                                                                    ^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 1: ...) AS vol_pct, COUNT(*) AS n_days FROM daily_prices WHERE exchange = 'HOSE' AND trade_date BETWEEN DATE '2025-01-01...\n                                                                    ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced table \"i\" not found!\nCandidate tables: \"qoq\"\n\nLINE 1: ... - next_roe) / roe AS qoq_roe FROM qoq WHERE next_roe > 0 AND i.listed_shares > 10000 ORDER BY qoq_roe DESC, ticker ASC...\n                                                                         ^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 1: ... low) / open * 100 AS daily_volatility FROM daily_prices WHERE exchange = 'HNX' AND EXTRACT(YEAR FROM trade_date) = 2026...\n                                                                          ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: column \"ticker\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"ticker\") if the exact value of \"ticker\" is not important.\n\nLINE 1: ..._prices WHERE DATE_PART('year', trade_date) = 2025) SELECT c.ticker, c.announced_date, AVG(p.volume) AS avg_volume_bef...\n                                                                      ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"trade_date\" not found in FROM clause!\nCandidate bindings: \"period_end\", \"q_end\"\n\nLINE 1: ...-12-31' AND f.net_income_bn > 0) SELECT ticker, q_end, MIN(trade_date) AS start_date, MAX(grp) - MIN(grp) + 1 AS strea...\n                                                                      ^^^^^^^^^^": 1,
+    "exec_error:CatalogException: Catalog Error: Aggregate Function with name percentile does not exist!\nDid you mean \"percent_rank\"?\n\nLINE 1: ...' AND DATE '2025-12-31') SELECT ticker, trade_date, value_vnd, PERCENTILE(value_vnd, 0.90) OVER (PARTITION BY ticker ORDER...\n                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced table \"dp\" not found!\nCandidate tables: \"monthly_prices\"\n\nLINE 1: ...lose) / NULLIF(prev_month_close, 0), 1) OVER (PARTITION BY dp.ticker ORDER BY DATE_TRUNC('month', dp.trade_date)) AS...\n                                                                      ^^^^^^^^^": 1,
+    "unsafe:must_start_with_select_or_with": 1,
+    "exec_error:BinderException: Binder Error: No function matches the given name and argument types 'date_part(STRING_LITERAL, BIGINT)'. You might need to add explicit type casts.\n\tCandidate functions:\n\tdate_part(part_list VARCHAR[], ts DATE) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts INTERVAL) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts TIME) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts TIMESTAMP) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts TIMESTAMP_NS) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts TIME WITH TIME ZONE) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts TIME_NS) -> STRUCT\n\tdate_part(part VARCHAR, ts DATE) -> DOUBLE\n\tdate_part(part VARCHAR, ts INTERVAL) -> DOUBLE\n\tdate_part(part VARCHAR, ts TIME) -> DOUBLE\n\tdate_part(part VARCHAR, ts TIMESTAMP) -> DOUBLE\n\tdate_part(part VARCHAR, ts TIMESTAMP_NS) -> DOUBLE\n\tdate_part(part VARCHAR, ts TIME WITH TIME ZONE) -> DOUBLE\n\tdate_part(part VARCHAR, ts TIME_NS) -> DOUBLE\n\tdate_part(part_list VARCHAR[], ts TIMESTAMP WITH TIME ZONE) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts TIMESTAMPTZ_NS) -> STRUCT\n\tdate_part(part VARCHAR, ts TIMESTAMP WITH TIME ZONE) -> DOUBLE\n\tdate_part(part VARCHAR, ts TIMESTAMPTZ_NS) -> DOUBLE\n\n\nLINE 1: ... = TRUE AND i2.sector = 'Ngân hàng') GROUP BY i.ticker HAVING DATE_PART('year', MIN(i.listed_shares)) = 2026) SELECT px...\n                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Ambiguous reference to column name \"exchange\" (use: 'd.exchange' or 'i.exchange')\n\nLINE 1: SELECT exchange, SUM(CASE WHEN EXTRACT(HOUR FROM posted_utc) <...\n               ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"announced_date\" not found in FROM clause!\nCandidate bindings: \"trade_date\", \"source\", \"posted_utc\", \"disclosure_id\", \"exchange\"\n\nLINE 1: ... FROM disclosures WHERE source = 'VSDC' AND EXTRACT(YEAR FROM announced_date) = 2025 AND record_date >= announced_date...\n                                                                         ^^^^^^^^^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: syntax error at or near \".\"\n\nLINE 1: ...) AS avg_val FROM daily_prices dp JOIN issuers i USING (dp.ticker) WHERE dp.exchange = 'HOSE' AND YEAR(dp.trade_date...\n                                                                     ^": 1,
+    "exec_error:ConversionException: Conversion Error: invalid date field format: \"01/01/2025\", expected format is (YYYY-MM-DD)\n\nLINE 1: ...ange = 'HNX' AND dp.is_ceiling = TRUE AND dp.trade_date >= DATE '01/01/2025' AND dp.trade_date <= DATE '31/12/2025...\n                                                                      ^": 1,
+    "exec_error:BinderException: Binder Error: column \"trade_date\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"trade_date\") if the exact value of \"trade_date\" is not important.\n\nLINE 1: ...(trade_date) = 2025 GROUP BY m ORDER BY DATE_TRUNC('month', trade_date) ASC\n                                                                       ^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: column \"value_vnd\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"value_vnd\") if the exact value of \"value_vnd\" is not important.\n\nLINE 1: SELECT trade_date, ANY_VALUE(close) AS close, value_vnd FROM daily_prices WHERE ticker = 'SSI' AND trade_...\n                                                      ^^^^^^^^^": 1,
+    "failed_to_abstain": 1
+  },
+  "model_tag": "sft_qwen3_4b",
+  "gate": {
+    "status": "GO",
+    "multi_db_ex": 0.17,
+    "message": "GO GATE PASSED: Base Multi-DB EX = 17.0% (< 55%), clear headroom for SFT + GRPO/RLVR."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "n_queries": 20,
+  "endpoint": "http://127.0.0.1:11434",
+  "model": "vifinsql-qwen3-4b",
+  "exec_success_rate": 1.0,
+  "strict_multi_db_ex": 0.1,
+  "semantic_multi_db_ex": 0.1,
+  "repaired_count": 1,
+  "p50_ms": 17746.65,
+  "p95_ms": 34924.68,
+  "mean_tok_per_s": 8.67,
+  "tiers": {
+    "disclosures_joins": {
+      "n": 20,
+      "exec_rate": 1.0,
+      "strict_ex": 0.1,
+      "semantic_ex": 0.1
+    }
+  }
+}

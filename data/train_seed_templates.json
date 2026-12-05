@@ -1,0 +1,30 @@
+{
+  "description": "Disjoint scenario recipes for 32B teacher generation on H100 (NEVER overlapping eval_locked_100 test phrasings).",
+  "categories": [
+    {
+      "category": "multi_table_agg",
+      "target_count": 650,
+      "instruction": "Sinh các câu hỏi tiếng Việt đa dạng về: lọc mã theo sàn HOSE/HNX + ngành (Công nghệ, Thép, Bán lẻ, Dược phẩm, Thủy sản, Năng lượng, Vận tải, Hóa chất, Bảo hiểm) + so sánh cổ tức tiền mặt, cổ phiếu thưởng, quyền mua, công bố VSDC/HOSE/HNX theo khoảng ngày khác nhau (2022–2026)."
+    },
+    {
+      "category": "window_and_qualify",
+      "target_count": 650,
+      "instruction": "Sinh các câu hỏi tiếng Việt dùng CTE, WINDOW, LAG/LEAD, QUALIFY, RANK/DENSE_RANK: MA5/MA10/MA60, phiên tăng trần/giảm sàn, chuỗi phiên tăng/giảm liên tiếp, biên độ lợi nhuận quý QoQ/YoY, TTM doanh thu/LNST, thanh khoản trung bình theo tuần/tháng."
+    },
+    {
+      "category": "point_in_time_asof",
+      "target_count": 500,
+      "instruction": "Sinh các câu hỏi tiếng Việt yêu cầu nối dữ liệu tài chính khả dụng tại một ngày bất kỳ bằng DuckDB ASOF JOIN (`p.trade_date >= CAST(f.published_utc AS DATE)`), lọc P/E, P/B, ROE, EPS, vốn hóa thị trường, tỷ suất cổ tức tại ngày công bố hoặc ngày GDKHQ, độ trễ BCTC."
+    },
+    {
+      "category": "error_repair_synthetic",
+      "target_count": 350,
+      "instruction": "Sinh các bài sửa lỗi SQL DuckDB (Binder Error sai tên cột/bảng, ambiguous column reference, HAVING thiếu GROUP BY, CAST ngày sai, ASOF JOIN sai cú pháp, WINDOW trong WHERE thay vì QUALIFY) kèm SQL đúng."
+    },
+    {
+      "category": "unanswerable_abstention",
+      "target_count": 150,
+      "instruction": "Sinh các câu hỏi hỏi về dữ liệu KHÔNG có trong 5 bảng (như điểm tín dụng CIC, giá vàng SJC, tỷ giá USD/VND, cổ đông nhà nước chi tiết, dữ liệu tick khớp lệnh từng giây, giá mục tiêu phân tích) với đáp án `-- UNANSWERABLE: ...`."
+    }
+  ]
+}

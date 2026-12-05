@@ -1,0 +1,74 @@
+{
+  "n_total": 100,
+  "multi_db_ex": 0.2,
+  "semantic_multi_db_ex": 0.22,
+  "primary_ex": 0.2,
+  "exec_rate": 0.83,
+  "safe_rate": 0.96,
+  "format_rate": 1.0,
+  "mean_reward": 0.607,
+  "tiers": {
+    "disclosures_joins": {
+      "n": 25,
+      "multi_db_ex": 0.04,
+      "semantic_multi_db_ex": 0.08,
+      "primary_ex": 0.04,
+      "exec_rate": 0.92,
+      "format_rate": 1.0
+    },
+    "error_repair": {
+      "n": 15,
+      "multi_db_ex": 0.6,
+      "semantic_multi_db_ex": 0.6,
+      "primary_ex": 0.6,
+      "exec_rate": 0.8,
+      "format_rate": 1.0
+    },
+    "pit_asof_jargon": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "semantic_multi_db_ex": 0.04,
+      "primary_ex": 0.0,
+      "exec_rate": 0.68,
+      "format_rate": 1.0
+    },
+    "unanswerable": {
+      "n": 10,
+      "multi_db_ex": 0.9,
+      "semantic_multi_db_ex": 0.9,
+      "primary_ex": 0.9,
+      "exec_rate": 0.9,
+      "format_rate": 1.0
+    },
+    "window_analytics": {
+      "n": 25,
+      "multi_db_ex": 0.04,
+      "semantic_multi_db_ex": 0.04,
+      "primary_ex": 0.04,
+      "exec_rate": 0.88,
+      "format_rate": 1.0
+    }
+  },
+  "error_taxonomy": {
+    "wrong_result": 58,
+    "ok_exact_multi_db": 11,
+    "ok_abstention": 9,
+    "unsafe:sqlglot_parse_error:ParseError": 4,
+    "empty_result": 3,
+    "ok_semantic_multi_db": 2,
+    "exec_error:BinderException: Binder Error: Missing ASOF JOIN inequality": 2,
+    "exec_error:BinderException: Binder Error: column \"ticker\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"ticker\") if the exact value of \"ticker\" is not important.\n\nLINE 1: SELECT ca1.ticker FROM corporate_actions ca1 JOIN corporate_actions...\n               ^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Table \"f\" does not have a column named \"value_vnd\"\n\nCandidate bindings: : \"pe\"\n\nLINE 1: SELECT f.ticker, ROUND(AVG(f.roe), 2) AS avg_roe, SUM(f.value_vnd) AS total_volume FROM financials_quarterly f...\n                                                              ^^^^^^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: window functions are not allowed in window definitions": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 1: ...(SELECT ticker, trade_date, pct_change FROM daily_prices WHERE exchange = 'HOSE') SELECT ticker, STD(pct_change) AS vol_pct...\n                                                                          ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced table \"dp\" not found!\nCandidate tables: \"daily_prices\"\n\nLINE 1: SELECT dp.ticker, dp.trade_date, dp.close, f.pb FROM daily_prices...\n               ^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Values list \"px\" does not have a column named \"is_ceiling\"\n\nLINE 1: ...d_date BETWEEN DATE '2024-12-01' AND DATE '2025-12-31' AND px.is_ceiling = TRUE AND px.foreign_net_val_vnd > 0 ORDER...\n                                                                      ^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Cannot mix aggregates with non-aggregated columns!": 1,
+    "exec_error:BinderException: Binder Error: Table \"fs\" does not have a column named \"trade_date\"\n\nCandidate bindings: : \"roe\"\n\nLINE 1: ... JOIN financials_quarterly fs ON vs.ticker = fs.ticker AND fs.trade_date >= CAST(fs.published_utc AS DATE) AND CAST...\n                                                                      ^^^^^^^^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: syntax error at or near \".\"\n\nLINE 1: ...) AS avg_val FROM daily_prices dp JOIN issuers i USING (dp.ticker) WHERE dp.exchange = 'HOSE' AND YEAR(dp.trade_date...\n                                                                     ^": 1,
+    "exec_error:ConversionException: Conversion Error: invalid date field format: \"01/01/2025\", expected format is (YYYY-MM-DD)\n\nLINE 1: ...ange = 'HNX' AND dp.is_ceiling = TRUE AND dp.trade_date >= DATE '01/01/2025' AND dp.trade_date <= DATE '31/12/2025...\n                                                                      ^": 1,
+    "failed_to_abstain": 1
+  },
+  "model_tag": "grpo_qwen3_4b_v2_2turn",
+  "n_turn2_attempts": 28
+}

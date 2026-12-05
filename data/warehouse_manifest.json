@@ -1,0 +1,26 @@
+{
+  "primary": {
+    "path": "data/vn_quant_primary.duckdb",
+    "bytes": 8400896,
+    "sha256": "bdfb12712ea7f502d71b66e880bebffb3c059602ba58842b8c2e927ec9f563a3",
+    "counts": {
+      "issuers": 720,
+      "disclosures": 24276,
+      "corporate_actions": 3260,
+      "daily_prices": 118320,
+      "financials_quarterly": 2280
+    }
+  },
+  "fuzz": {
+    "path": "data/vn_quant_fuzz.duckdb",
+    "bytes": 8400896,
+    "sha256": "27b9ab122ba0021061e58744bd2844ea8549ca22e09973a42c1394c38cd732a6",
+    "counts": {
+      "issuers": 720,
+      "disclosures": 24276,
+      "corporate_actions": 3260,
+      "daily_prices": 118320,
+      "financials_quarterly": 2280
+    }
+  }
+}

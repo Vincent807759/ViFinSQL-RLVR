@@ -1,0 +1,90 @@
+{
+  "n_total": 100,
+  "multi_db_ex": 0.11,
+  "primary_ex": 0.12,
+  "exec_rate": 0.59,
+  "safe_rate": 0.98,
+  "format_rate": 1.0,
+  "mean_reward": 0.624,
+  "tiers": {
+    "disclosures_joins": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "primary_ex": 0.0,
+      "exec_rate": 0.76,
+      "format_rate": 1.0
+    },
+    "error_repair": {
+      "n": 15,
+      "multi_db_ex": 0.4,
+      "primary_ex": 0.4667,
+      "exec_rate": 0.8,
+      "format_rate": 1.0
+    },
+    "pit_asof_jargon": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "primary_ex": 0.0,
+      "exec_rate": 0.36,
+      "format_rate": 1.0
+    },
+    "unanswerable": {
+      "n": 10,
+      "multi_db_ex": 0.5,
+      "primary_ex": 0.5,
+      "exec_rate": 0.5,
+      "format_rate": 1.0
+    },
+    "window_analytics": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "primary_ex": 0.0,
+      "exec_rate": 0.56,
+      "format_rate": 1.0
+    }
+  },
+  "error_taxonomy": {
+    "wrong_result": 47,
+    "ok_exact_multi_db": 6,
+    "ok_abstention": 5,
+    "failed_to_abstain": 5,
+    "exec_error:BinderException: Binder Error: Missing ASOF JOIN inequality": 4,
+    "exec_error:BinderException: Binder Error: Ambiguous reference to column name \"exchange\" (use: 'corporate_actions.exchange' or 'issuers.exchange')\n\nLINE 2:     exchange,\n            ^^^^^^^^": 2,
+    "unsafe:sqlglot_parse_error:ParseError": 2,
+    "exec_error:BinderException: Binder Error: Table \"daily_prices\" does not have a column named \"exchange\"\n\nCandidate bindings: : \"high\"\n\nLINE 7: JOIN vn30 ON daily_prices.ticker = vn30.ticker AND daily_prices.exchange = vn30.exchange\n                                                           ^^^^^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 4:     WHERE exchange = 'HNX' AND trade_date BETWEEN '2025-01-01' AND...\n                  ^^^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: syntax error at or near \"WHERE\"\n\nLINE 30:     WHERE f.published_utc = FIRST_VALUE(f.published_utc) OVER...\n             ^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"ex_date\" not found in FROM clause!\nCandidate bindings: \"trade_date\", \"pct_change\", \"foreign_net_val_vnd\"\n\nLINE 9:     WHERE ex_date = trade_date\n                  ^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"listed_shares\" not found in FROM clause!\nCandidate bindings: \"ticker\"\n\nLINE 20:     ORDER BY (listed_shares * close * 1000.0) DESC\n                       ^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"foreign_net_val_vnd\" not found in FROM clause!\nCandidate bindings: \"trade_date\"\n\nLINE 11:         SUM(CASE WHEN foreign_net_val_vnd < 0 THEN foreign_net_val_vnd ELSE 0...\n                               ^^^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 7:     WHERE exchange = 'HOSE'\n                  ^^^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: syntax error at or near \"JOIN\"\n\nLINE 6: JOIN vn30_issuers ON foreign_buy_events.ticker = vn30_issuers...\n        ^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 8:     WHERE exchange = 'HOSE' OR exchange = 'HNX'\n                  ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 3: WHERE exchange = 'HNX'\n              ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"fiscal_year\" not found in FROM clause!\nCandidate bindings: \"title\", \"ticker\", \"exchange\", \"action_id\"\n\nLINE 6:     WHERE event_code = 'E1' AND fiscal_year = 2025\n                                        ^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Ambiguous reference to column name \"ticker\" (use: 'daily_prices.ticker' or 'issuers.ticker')\n\nLINE 8:     ORDER BY ticker\n                     ^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: No function matches the given name and argument types 'date_part(STRING_LITERAL, BIGINT)'. You might need to add explicit type casts.\n\tCandidate functions:\n\tdate_part(part_list VARCHAR[], ts DATE) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts INTERVAL) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts TIME) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts TIMESTAMP) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts TIMESTAMP_NS) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts TIME WITH TIME ZONE) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts TIME_NS) -> STRUCT\n\tdate_part(part VARCHAR, ts DATE) -> DOUBLE\n\tdate_part(part VARCHAR, ts INTERVAL) -> DOUBLE\n\tdate_part(part VARCHAR, ts TIME) -> DOUBLE\n\tdate_part(part VARCHAR, ts TIMESTAMP) -> DOUBLE\n\tdate_part(part VARCHAR, ts TIMESTAMP_NS) -> DOUBLE\n\tdate_part(part VARCHAR, ts TIME WITH TIME ZONE) -> DOUBLE\n\tdate_part(part VARCHAR, ts TIME_NS) -> DOUBLE\n\tdate_part(part_list VARCHAR[], ts TIMESTAMP WITH TIME ZONE) -> STRUCT\n\tdate_part(part_list VARCHAR[], ts TIMESTAMPTZ_NS) -> STRUCT\n\tdate_part(part VARCHAR, ts TIMESTAMP WITH TIME ZONE) -> DOUBLE\n\tdate_part(part VARCHAR, ts TIMESTAMPTZ_NS) -> DOUBLE\n\n\nLINE 16:     EXTRACT(DAY FROM (a.announced_date - LAG(a.announced_date...\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Ambiguous reference to column name \"ticker\" (use: 'financials_quarterly.ticker' or 'issuers.ticker')\n\nLINE 5:         ticker,\n                ^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"ex_date\" not found in FROM clause!\nCandidate bindings: \"trade_date\", \"pct_change\", \"foreign_net_val_vnd\"\n\nLINE 16:     WHERE ex_date >= '2024-01-01'\n                   ^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Ambiguous reference to column name \"ticker\" (use: 'financials_quarterly.ticker' or 'daily_prices.ticker')\n\nLINE 17:         ticker, \n                 ^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"trade_date\" not found in FROM clause!\nCandidate bindings: \"period_end\", \"roe\", \"fiscal_quarter\", \"total_assets_bn\", \"pe\"\n\nLINE 25:     WHERE CAST(published_utc AS DATE) <= trade_date\n                                                  ^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"DAY\" not found in FROM clause!\nCandidate bindings: \"eps\"\n\nLINE 3:     AVG(DATE_DIFF(CAST(published_utc AS DATE), period_end, DAY)) AS avg_delay_days\n                                                                   ^^^": 1,
+    "exec_error:BinderException: Binder Error: Values list \"f\" does not have a column named \"sector\"\n\nLINE 14: WHERE f.sector = 'Ngân hàng'\n               ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Table \"dp\" does not have a column named \"exchange\"\n\nCandidate bindings: : \"high\"\n\nLINE 3: WHERE dp.exchange = 'HOSE'\n              ^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced table \"p\" not found!\nCandidate tables: \"f\"\n\nLINE 6: SELECT f.ticker, f.eps, p.close\n                                ^^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: syntax error at or near \"AND\"\n\nLINE 1: ... posted_utc FROM disclosures WHERE posted_utc >= TIME('17:00') AND exchange IN ('HOSE', 'HNX')),\n                                                                          ^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"listed_shares\" not found in FROM clause!\nCandidate bindings: \"trade_date\", \"close\", \"ticker\", \"high\", \"is_floor\"\n\nLINE 2:     SELECT ticker, listed_shares * close * 1000 AS market_cap\n                           ^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Table \"ca\" does not have a column named \"source\"\n\nCandidate bindings: : \"stock_div_ratio\"\n\nLINE 8:     WHERE ca.source = 'VSDC'\n                  ^^^^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: syntax error at or near \"QUALIFY\"\n\nLINE 12:     QUALIFY ROW_NUMBER() OVER (PARTITION BY f.ticker ORDER BY...\n             ^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: column \"total_dividend_vnd\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"total_dividend_vnd\") if the exact value of \"total_dividend_vnd\" is not important.\n\nLINE 21: ORDER BY total_dividend_vnd DESC\n                  ^^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 4: GROUP BY exchange\n                 ^^^^^^^^": 1,
+    "primary_only_failed_fuzz": 1,
+    "exec_error:BinderException: Binder Error: column \"value_vnd\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"value_vnd\") if the exact value of \"value_vnd\" is not important.\n\nLINE 1: SELECT trade_date, ANY_VALUE(close), value_vnd\n                                             ^^^^^^^^^": 1
+  },
+  "model_tag": "base_qwen3_4b",
+  "gate": {
+    "status": "GO",
+    "multi_db_ex": 0.11,
+    "message": "GO GATE PASSED: Base Multi-DB EX = 11.0% (< 55%), clear headroom for SFT + GRPO/RLVR."
+  }
+}

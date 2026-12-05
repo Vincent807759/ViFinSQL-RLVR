@@ -1,0 +1,54 @@
+{
+  "n_total": 100,
+  "multi_db_ex": 0.2,
+  "primary_ex": 0.21,
+  "exec_rate": 0.99,
+  "safe_rate": 1.0,
+  "format_rate": 1.0,
+  "mean_reward": 0.945,
+  "tiers": {
+    "disclosures_joins": {
+      "n": 25,
+      "multi_db_ex": 0.08,
+      "primary_ex": 0.08,
+      "exec_rate": 1.0,
+      "format_rate": 1.0
+    },
+    "error_repair": {
+      "n": 15,
+      "multi_db_ex": 0.6,
+      "primary_ex": 0.6667,
+      "exec_rate": 1.0,
+      "format_rate": 1.0
+    },
+    "pit_asof_jargon": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "primary_ex": 0.0,
+      "exec_rate": 1.0,
+      "format_rate": 1.0
+    },
+    "unanswerable": {
+      "n": 10,
+      "multi_db_ex": 0.9,
+      "primary_ex": 0.9,
+      "exec_rate": 0.9,
+      "format_rate": 1.0
+    },
+    "window_analytics": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "primary_ex": 0.0,
+      "exec_rate": 1.0,
+      "format_rate": 1.0
+    }
+  },
+  "error_taxonomy": {
+    "wrong_result": 78,
+    "ok_exact_multi_db": 11,
+    "ok_abstention": 9,
+    "primary_only_failed_fuzz": 1,
+    "failed_to_abstain": 1
+  },
+  "n_turn2_attempts": 5
+}

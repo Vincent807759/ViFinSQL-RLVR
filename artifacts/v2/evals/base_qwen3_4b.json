@@ -1,0 +1,92 @@
+{
+  "n_total": 100,
+  "multi_db_ex": 0.13,
+  "semantic_multi_db_ex": 0.14,
+  "primary_ex": 0.13,
+  "exec_rate": 0.56,
+  "safe_rate": 0.93,
+  "format_rate": 1.0,
+  "mean_reward": 0.3495,
+  "tiers": {
+    "disclosures_joins": {
+      "n": 25,
+      "multi_db_ex": 0.04,
+      "semantic_multi_db_ex": 0.04,
+      "primary_ex": 0.04,
+      "exec_rate": 0.72,
+      "format_rate": 1.0
+    },
+    "error_repair": {
+      "n": 15,
+      "multi_db_ex": 0.5333,
+      "semantic_multi_db_ex": 0.6,
+      "primary_ex": 0.5333,
+      "exec_rate": 0.8,
+      "format_rate": 1.0
+    },
+    "pit_asof_jargon": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "semantic_multi_db_ex": 0.0,
+      "primary_ex": 0.0,
+      "exec_rate": 0.36,
+      "format_rate": 1.0
+    },
+    "unanswerable": {
+      "n": 10,
+      "multi_db_ex": 0.4,
+      "semantic_multi_db_ex": 0.4,
+      "primary_ex": 0.4,
+      "exec_rate": 0.4,
+      "format_rate": 1.0
+    },
+    "window_analytics": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "semantic_multi_db_ex": 0.0,
+      "primary_ex": 0.0,
+      "exec_rate": 0.52,
+      "format_rate": 1.0
+    }
+  },
+  "error_taxonomy": {
+    "wrong_result": 41,
+    "ok_exact_multi_db": 9,
+    "unsafe:sqlglot_parse_error:ParseError": 7,
+    "exec_error:BinderException: Binder Error: Missing ASOF JOIN inequality": 6,
+    "failed_to_abstain": 6,
+    "ok_abstention": 4,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 7:     WHERE exchange = 'HOSE'\n                  ^^^^^^^^": 2,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 4:     WHERE exchange = 'HOSE' AND trade_date BETWEEN '2024-01-01' AND...\n                  ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 4:     WHERE exchange = 'HNX' AND trade_date BETWEEN '2025-01-01' AND...\n                  ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Table \"p\" does not have a column named \"ex_date\"\n\nCandidate bindings: : \"trade_date\"\n\nLINE 9:     WHERE p.trade_date = p.ex_date\n                                 ^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"listed_shares\" not found in FROM clause!\nCandidate bindings: \"sector\", \"ticker\", \"pe\"\n\nLINE 29:     AVG(listed_shares) AS avg_listed_shares, \n                 ^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Ambiguous reference to column name \"ticker\" (use: 'corporate_actions.ticker' or 'latest.ticker')\n\nLINE 3:         ticker,\n                ^^^^^^": 1,
+    "empty_result": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 9:     WHERE exchange IN (SELECT exchange FROM vn30_stocks)\n                  ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"close\" not found in FROM clause!\nCandidate bindings: \"listed_shares\", \"sector\", \"ticker\", \"exchange\"\n\nLINE 5:     ORDER BY listed_shares * close * 1000.0 DESC\n                                     ^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 3: WHERE exchange = 'HNX'\n              ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Table \"d\" does not have a column named \"exchange\"\n\nCandidate bindings: : \"high\"\n\nLINE 4:         d.exchange,\n                ^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 18:     AND exchange = 'HOSE'\n                 ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Table \"d\" does not have a column named \"announced_date\"\n\nCandidate bindings: : \"trade_date\"\n\nLINE 6: ...   ROW_NUMBER() OVER (PARTITION BY d.ticker, d.source ORDER BY d.announced_date DESC) AS rn\n                                                                          ^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Values list \"f\" does not have a column named \"published_utc\"\n\nLINE 6: AND px.trade_date >= CAST(f.published_utc AS DATE)\n                                  ^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced table \"e1_actions\" not found!\nCandidate tables: \"daily_prices\"\n\nLINE 9:     WHERE ticker = e1_actions.ticker AND trade_date = e1_actions.ex_date\n                           ^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"ex_date\" not found in FROM clause!\nCandidate bindings: \"trade_date\", \"pct_change\", \"foreign_net_val_vnd\"\n\nLINE 19:     WHERE ex_date BETWEEN '2020-01-01' AND '2024-12-31'\n                   ^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: column \"roe\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"roe\") if the exact value of \"roe\" is not important.\n\nLINE 14:         roe\n                 ^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced table \"issuers\" not found!\nCandidate tables: \"f\"\n\nLINE 9:   AND issuers.is_vn30 = TRUE\n              ^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Ambiguous reference to column name \"ticker\" (use: 'financials_quarterly.ticker' or 'price_data.ticker')\n\nLINE 16:         ticker, \n                 ^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 1: WITH px AS (SELECT * FROM daily_prices WHERE exchange = 'HOSE' AND trade_date BETWEEN '2025-01-01' AND...\n                                                     ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 19:     GROUP BY ticker, exchange, trade_date\n                              ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"listed_shares\" not found in FROM clause!\nCandidate bindings: \"trade_date\", \"close\", \"ticker\", \"high\", \"is_floor\"\n\nLINE 4:         listed_shares * close * 1000.0 AS market_cap_vnd\n                ^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"announced_date\" not found in FROM clause!\nCandidate bindings: \"trade_date\", \"source\", \"posted_utc\", \"disclosure_id\", \"exchange\"\n\nLINE 5:       AND EXTRACT(YEAR FROM announced_date) = 2025\n                                    ^^^^^^^^^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: syntax error at or near \"WHERE\"\n\nLINE 7: WHERE dp.close > 0\n        ^^^^^": 1,
+    "exec_error:BinderException: Binder Error: column \"value_vnd\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"value_vnd\") if the exact value of \"value_vnd\" is not important.\n\nLINE 1: SELECT trade_date, ANY_VALUE(close) AS close, value_vnd\n                                                      ^^^^^^^^^": 1,
+    "ok_semantic_multi_db": 1
+  },
+  "model_tag": "base_qwen3_4b",
+  "gate": {
+    "status": "GO",
+    "multi_db_ex": 0.13,
+    "message": "GO GATE PASSED: Base Multi-DB EX = 13.0% (< 55%), clear headroom for SFT + GRPO/RLVR."
+  }
+}

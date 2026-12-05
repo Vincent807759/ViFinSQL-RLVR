@@ -1,0 +1,271 @@
+id,tier,exact_match,primary_match,exec_ok,format_ok,error_tag,pred_sql,exec_error
+Q001,disclosures_joins,False,False,True,True,wrong_result,"SELECT i.ticker, i.sector, COUNT(*) AS total_cash_dividends FROM issuers i JOIN corporate_actions ca ON i.ticker = ca.ticker WHERE ca.event_code = 'E1' AND ca.announced_date BETWEEN DATE '2023-01-01' AND DATE '2026-12-31' GROUP BY i.ticker, i.sector ORDER BY total_cash_dividends DESC LIMIT 10",
+Q002,disclosures_joins,False,False,True,True,wrong_result,"SELECT i.ticker, COUNT(d.disclosure_id) AS total_disclosures FROM issuers i JOIN disclosures d ON i.ticker = d.ticker WHERE i.is_vn30 = TRUE AND EXTRACT(YEAR FROM d.posted_utc) = 2024 GROUP BY i.ticker ORDER BY total_disclosures DESC LIMIT 10",
+Q003,disclosures_joins,True,True,True,True,ok_exact_multi_db,"SELECT exchange, event_code, COUNT(*) AS event_count FROM corporate_actions WHERE exchange IN ('HOSE', 'HNX') GROUP BY exchange, event_code ORDER BY exchange, event_code",
+Q004,disclosures_joins,False,False,True,True,wrong_result,"SELECT i.ticker, SUM(ca.cash_div_vnd) AS total_cash_dividend FROM issuers i JOIN corporate_actions ca ON i.ticker = ca.ticker WHERE i.sector = 'Ngân hàng' AND ca.event_code = 'E1' AND ca.announced_date BETWEEN DATE '2023-01-01' AND DATE '2025-12-31' GROUP BY i.ticker ORDER BY total_cash_dividend DES",
+Q005,disclosures_joins,False,False,True,True,wrong_result,SELECT DISTINCT c.ticker FROM corporate_actions c JOIN issuers i ON c.ticker = i.ticker WHERE c.event_code = 'E1' AND c.announced_date >= DATE '2024-01-01' AND c.announced_date < DATE '2025-01-01' AND EXISTS (SELECT 1 FROM corporate_actions c2 WHERE c2.ticker = c.ticker AND c2.event_code = 'E2' AND ,
+Q006,disclosures_joins,False,False,True,True,wrong_result,"SELECT ca.ticker, ca.offer_price_vnd, i.sector, i.listed_shares FROM corporate_actions ca JOIN issuers i ON ca.ticker = i.ticker WHERE ca.event_code = 'E4' ORDER BY ca.offer_price_vnd DESC LIMIT 15",
+Q007,disclosures_joins,False,False,False,True,"exec_error:BinderException: Binder Error: Table ""d"" does not have a column named ""announced_date""
+
+Candidate bindings: : ""trade_date""
+
+LINE 1: ... dp.trade_date WHERE d.has_e4 = TRUE AND d.source = 'VSDC' AND d.announced_date >= DATE '2024-01-01' ORDER BY d.trade_date...
+                                                                          ^^^^^^^^^^^^^^^^","SELECT d.ticker, d.trade_date, d.close FROM disclosures d JOIN daily_prices dp ON d.ticker = dp.ticker AND d.trade_date = dp.trade_date WHERE d.has_e4 = TRUE AND d.source = 'VSDC' AND d.announced_date >= DATE '2024-01-01' ORDER BY d.trade_date DESC LIMIT 15","BinderException: Binder Error: Table ""d"" does not have a column named ""announced_date""
+
+Candidate bindings: : ""trade_date""
+
+LINE 1: ... dp.trade_date WHERE d.has_e4 = TRUE AND d.source = 'VSDC' AND d."
+Q008,disclosures_joins,False,False,True,True,wrong_result,"SELECT i.sector, COUNT(*) AS disclosure_count FROM disclosures d JOIN issuers i ON d.ticker = i.ticker WHERE d.has_e1 = TRUE OR d.has_e2 = TRUE AND d.source IN ('HOSE', 'HNX') AND d.posted_utc BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY i.sector ORDER BY disclosure_count DESC LIMIT 10",
+Q009,disclosures_joins,False,False,True,True,wrong_result,"SELECT dp.ticker, dp.close, AVG(dp.close) OVER (PARTITION BY dp.ticker ORDER BY dp.trade_date ROWS BETWEEN 365 PRECEDING AND CURRENT ROW) AS avg_close_2025 FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE i.sector = 'Công nghệ' AND dp.trade_date BETWEEN DATE '2025-01-01' AND DATE '2",
+Q010,disclosures_joins,False,False,True,True,wrong_result,"SELECT d.ticker, d.posted_utc, i.sector FROM disclosures d JOIN issuers i ON d.ticker = i.ticker WHERE d.title ILIKE '%tạm ứng cổ tức%' ORDER BY d.posted_utc DESC LIMIT 20",
+Q011,disclosures_joins,False,False,False,True,"exec_error:BinderException: Binder Error: Ambiguous reference to column name ""ticker"" (use: 'vol_per_share.ticker' or 'issuers.ticker')
+
+LINE 1: ..._prices WHERE EXTRACT(YEAR FROM trade_date) = 2024) SELECT ticker, is_vn30, exchange, AVG(vol_vnd_per_share) AS avg_vo...
+                                                                      ^^^^^^","WITH vol_per_share AS (SELECT ticker, trade_date, value_vnd / volume AS vol_vnd_per_share FROM daily_prices WHERE EXTRACT(YEAR FROM trade_date) = 2024) SELECT ticker, is_vn30, exchange, AVG(vol_vnd_per_share) AS avg_vol_vnd_per_share FROM vol_per_share JOIN issuers ON vol_per_share.ticker = issuers.","BinderException: Binder Error: Ambiguous reference to column name ""ticker"" (use: 'vol_per_share.ticker' or 'issuers.ticker')
+
+LINE 1: ..._prices WHERE EXTRACT(YEAR FROM trade_date) = 2024) SELECT tick"
+Q012,disclosures_joins,False,False,False,True,exec_error:ParserException: Parser Error: window functions are not allowed in window definitions,"WITH ranked_prices AS (SELECT dp.ticker, dp.trade_date, dp.value_vnd, SUM(dp.value_vnd) OVER (PARTITION BY dp.ticker ORDER BY dp.trade_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS year_value_rank, ROW_NUMBER() OVER (PARTITION BY dp.ticker ORDER BY SUM(dp.value_vnd) OVER (PARTITION BY dp",ParserException: Parser Error: window functions are not allowed in window definitions
+Q013,disclosures_joins,False,False,True,True,wrong_result,"SELECT f.ticker, f.revenue_bn FROM financials_quarterly f JOIN issuers i ON f.ticker = i.ticker WHERE f.fiscal_year = 2025 AND f.fiscal_quarter = 4 AND i.exchange IN ('HOSE', 'HNX') AND f.ticker NOT IN (SELECT ca.ticker FROM corporate_actions ca WHERE ca.event_code = 'E4' AND ca.announced_date BETWE",
+Q014,disclosures_joins,False,False,True,True,wrong_result,"SELECT event_code, AVG(DATE(ex_date) - DATE(announced_date)) AS avg_days_between FROM corporate_actions WHERE event_code IN ('E1', 'E2', 'E4') GROUP BY event_code",
+Q015,disclosures_joins,False,False,False,True,"exec_error:BinderException: Binder Error: Table ""f"" does not have a column named ""volume""
+
+Candidate bindings: : ""roe""
+
+LINE 1: SELECT f.ticker, ROUND(AVG(f.roe), 2) AS avg_roe, SUM(f.volume) AS total_volume FROM financials_quarterly f JOIN...
+                                                              ^^^^^^^^","SELECT f.ticker, ROUND(AVG(f.roe), 2) AS avg_roe, SUM(f.volume) AS total_volume FROM financials_quarterly f JOIN issuers i ON f.ticker = i.ticker WHERE i.sector = 'Chứng khoán' AND f.fiscal_year = 2024 GROUP BY f.ticker ORDER BY avg_roe DESC LIMIT 10","BinderException: Binder Error: Table ""f"" does not have a column named ""volume""
+
+Candidate bindings: : ""roe""
+
+LINE 1: SELECT f.ticker, ROUND(AVG(f.roe), 2) AS avg_roe, SUM(f.volume) AS total_volume FRO"
+Q016,disclosures_joins,False,False,False,True,"exec_error:BinderException: Binder Error: Referenced column ""announced_date"" not found in FROM clause!
+Candidate bindings: ""trade_date"", ""source"", ""posted_utc"", ""disclosure_id"", ""exchange""
+
+LINE 1: ... disclosures WHERE has_e1 = TRUE AND has_e2 = TRUE ORDER BY announced_date DESC LIMIT 15
+                                                                       ^^^^^^^^^^^^^^","SELECT disclosure_id, ticker, exchange, source, posted_utc, trade_date, title FROM disclosures WHERE has_e1 = TRUE AND has_e2 = TRUE ORDER BY announced_date DESC LIMIT 15","BinderException: Binder Error: Referenced column ""announced_date"" not found in FROM clause!
+Candidate bindings: ""trade_date"", ""source"", ""posted_utc"", ""disclosure_id"", ""exchange""
+
+LINE 1: ... disclosur"
+Q017,disclosures_joins,False,False,True,True,wrong_result,"SELECT i.exchange, AVG(ca.stock_div_ratio) AS avg_stock_div_ratio, MAX(ca.stock_div_ratio) AS max_stock_div_ratio FROM issuers i JOIN corporate_actions ca ON i.ticker = ca.ticker WHERE ca.event_code = 'E2' AND ca.announced_date >= DATE '2023-01-01' GROUP BY i.exchange",
+Q018,disclosures_joins,False,False,True,True,wrong_result,"SELECT f.ticker, ROUND(AVG(f.total_assets_bn), 2) AS avg_assets_bn, COUNT(*) AS n_disclosures FROM financials_quarterly f JOIN issuers i ON f.ticker = i.ticker WHERE i.sector = 'Bất động sản' AND EXTRACT(YEAR FROM f.period_end) = 2025 GROUP BY f.ticker ORDER BY avg_assets_bn DESC, f.ticker ASC LIMIT",
+Q019,disclosures_joins,False,False,True,True,wrong_result,"SELECT DATE_TRUNC('year', posted_utc) AS year, source, COUNT(*) AS disclosure_count FROM disclosures WHERE posted_utc BETWEEN DATE '2022-01-01' AND DATE '2026-12-31' GROUP BY year, source ORDER BY year, disclosure_count DESC",
+Q020,disclosures_joins,False,False,False,False,unsafe:empty_sql,,empty_sql
+Q021,disclosures_joins,False,False,False,True,"exec_error:BinderException: Binder Error: Table ""ca"" does not have a column named ""has_e1""
+
+Candidate bindings: : ""cash_div_vnd""
+
+LINE 1: ... AND ca.ex_date = dp.trade_date WHERE ca.event_code = 'E1' AND ca.has_e1 = TRUE ORDER BY dp.value_vnd DESC LIMIT 15
+                                                                          ^^^^^^^^^","SELECT ca.ticker, ca.ex_date, dp.close, dp.value_vnd FROM corporate_actions ca JOIN daily_prices dp ON ca.ticker = dp.ticker AND ca.ex_date = dp.trade_date WHERE ca.event_code = 'E1' AND ca.has_e1 = TRUE ORDER BY dp.value_vnd DESC LIMIT 15","BinderException: Binder Error: Table ""ca"" does not have a column named ""has_e1""
+
+Candidate bindings: : ""cash_div_vnd""
+
+LINE 1: ... AND ca.ex_date = dp.trade_date WHERE ca.event_code = 'E1' AND ca.has_"
+Q022,disclosures_joins,False,False,True,True,wrong_result,"SELECT i.sector, COUNT(f.ticker) AS avg_listed_shares, ROUND(SUM(f.pe) / COUNT(f.pe), 2) AS avg_pe FROM financials_quarterly f JOIN issuers i ON f.ticker = i.ticker WHERE f.fiscal_year = 2025 AND f.fiscal_quarter = 2 GROUP BY i.sector HAVING COUNT(f.ticker) >= 3",
+Q023,disclosures_joins,False,False,False,True,"exec_error:BinderException: Binder Error: Table ""d"" does not have a column named ""event_code""
+
+Candidate bindings: : ""ticker""
+
+LINE 1: ... issuers i ON d.ticker = i.ticker WHERE d.source = 'VSDC' AND d.event_code = 'E1' AND i.ticker NOT IN (SELECT ticker FROM...
+                                                                         ^^^^^^^^^^^^","SELECT d.ticker, COUNT(*) AS e1_count FROM disclosures d JOIN issuers i ON d.ticker = i.ticker WHERE d.source = 'VSDC' AND d.event_code = 'E1' AND i.ticker NOT IN (SELECT ticker FROM daily_prices) GROUP BY d.ticker ORDER BY e1_count DESC LIMIT 15","BinderException: Binder Error: Table ""d"" does not have a column named ""event_code""
+
+Candidate bindings: : ""ticker""
+
+LINE 1: ... issuers i ON d.ticker = i.ticker WHERE d.source = 'VSDC' AND d.event_cod"
+Q024,disclosures_joins,False,False,True,True,wrong_result,"SELECT i.ticker, EXTRACT(YEAR FROM ca.announced_date) AS year, ca.event_code, COUNT(*) AS event_count FROM issuers i JOIN corporate_actions ca ON i.ticker = ca.ticker WHERE i.is_vn30 = TRUE AND ca.announced_date BETWEEN DATE '2022-01-01' AND DATE '2026-12-31' GROUP BY i.ticker, EXTRACT(YEAR FROM ca.",
+Q025,disclosures_joins,False,False,False,True,"exec_error:BinderException: Binder Error: Ambiguous reference to column name ""ticker"" (use: 'ca.ticker' or 'd.ticker')
+
+LINE 1: SELECT disclosure_id, ticker, MAX(cash_div_vnd) - MIN(cash_div_vnd) AS max_min_ca...
+                              ^^^^^^","SELECT disclosure_id, ticker, MAX(cash_div_vnd) - MIN(cash_div_vnd) AS max_min_cash_div, COUNT(ticker) AS num_participants FROM corporate_actions ca JOIN disclosures d ON ca.ticker = d.ticker WHERE d.source = 'VSDC' AND d.has_e1 = TRUE GROUP BY disclosure_id, ticker ORDER BY max_min_cash_div DESC LI","BinderException: Binder Error: Ambiguous reference to column name ""ticker"" (use: 'ca.ticker' or 'd.ticker')
+
+LINE 1: SELECT disclosure_id, ticker, MAX(cash_div_vnd) - MIN(cash_div_vnd) AS max_min_ca.."
+Q026,window_analytics,False,False,True,True,wrong_result,"WITH tagged AS (SELECT ticker, trade_date, (is_ceiling = TRUE) AS flag, ROW_NUMBER() OVER (PARTITION BY ticker ORDER BY trade_date) - ROW_NUMBER() OVER (PARTITION BY ticker, (is_ceiling = TRUE) ORDER BY trade_date) AS grp FROM daily_prices WHERE EXTRACT(YEAR FROM trade_date) BETWEEN 2024 AND 2026) S",
+Q027,window_analytics,False,False,True,True,wrong_result,"WITH tagged AS (SELECT ticker, trade_date, (foreign_net_val_vnd > 0) AS flag, ROW_NUMBER() OVER (PARTITION BY ticker ORDER BY trade_date) - ROW_NUMBER() OVER (PARTITION BY ticker, (foreign_net_val_vnd > 0) ORDER BY trade_date) AS grp FROM daily_prices WHERE EXTRACT(YEAR FROM trade_date) = 2025) SELE",
+Q028,window_analytics,False,False,False,True,"exec_error:ParserException: Parser Error: syntax error at or near ""QUALIFY""
+
+LINE 1: ... ranked_prices ORDER BY sector ASC, avg_20d_value_vnd DESC QUALIFY ROW_NUMBER() OVER (PARTITION BY sector ORDER BY...
+                                                                      ^^^^^^^","WITH ranked_prices AS (SELECT dp.ticker, dp.trade_date, AVG(dp.value_vnd) OVER (PARTITION BY dp.ticker ORDER BY dp.trade_date ROWS BETWEEN 19 PRECEDING AND CURRENT ROW) AS avg_20d_value_vnd, i.sector FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE i.is_vn30 = FALSE) SELECT ticker, ","ParserException: Parser Error: syntax error at or near ""QUALIFY""
+
+LINE 1: ... ranked_prices ORDER BY sector ASC, avg_20d_value_vnd DESC QUALIFY ROW_NUMBER() OVER (PARTITION BY sector ORDER BY...
+     "
+Q029,window_analytics,False,False,True,True,ok_semantic_multi_db,"WITH peaks AS (SELECT dp.ticker, dp.trade_date, dp.close, MAX(dp.close) OVER (PARTITION BY dp.ticker ORDER BY dp.trade_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_peak FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE i.is_vn30 = TRUE AND EXTRACT(YEAR FROM dp.tr",
+Q030,window_analytics,False,False,True,True,wrong_result,"WITH roll AS (SELECT ticker, trade_date, value_vnd, AVG(value_vnd) OVER (PARTITION BY ticker ORDER BY trade_date ROWS BETWEEN 20 PRECEDING AND CURRENT ROW) AS roll_avg FROM daily_prices WHERE EXTRACT(YEAR FROM trade_date) = 2025) SELECT ticker, trade_date, value_vnd, roll_avg, value_vnd - 2.5 * roll",
+Q031,window_analytics,False,False,True,True,wrong_result,"WITH px AS (SELECT ticker, fiscal_year, fiscal_quarter, net_income_bn, LAG(net_income_bn, 4) OVER (PARTITION BY ticker ORDER BY fiscal_year, fiscal_quarter) AS net_income_bn_prev FROM financials_quarterly WHERE ticker IN (SELECT ticker FROM issuers WHERE is_vn30 = TRUE) AND fiscal_year = 2025 AND fi",
+Q032,window_analytics,False,False,False,True,"exec_error:BinderException: Binder Error: Ambiguous reference to column name ""ticker"" (use: 'dp.ticker' or 'fe.ticker')
+
+LINE 1: ... BETWEEN DATE '2024-01-01' AND DATE '2024-12-31') SELECT ticker, announced_date, LAG(close, 5) OVER (PARTITION BY...
+                                                                    ^^^^^^","WITH filtered_events AS (SELECT ticker, announced_date FROM corporate_actions WHERE event_code = 'E1' AND announced_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31') SELECT ticker, announced_date, LAG(close, 5) OVER (PARTITION BY ticker ORDER BY announced_date) AS prev_5_close, LAG(close, 11) OV","BinderException: Binder Error: Ambiguous reference to column name ""ticker"" (use: 'dp.ticker' or 'fe.ticker')
+
+LINE 1: ... BETWEEN DATE '2024-01-01' AND DATE '2024-12-31') SELECT ticker, announced_date"
+Q033,window_analytics,False,False,False,True,unsafe:sqlglot_parse_error:ParseError,"WITH px AS (SELECT ticker, trade_date, foreign_net_val_vnd FROM daily_prices WHERE EXTRACT(YEAR FROM trade_date) = 2025 AND EXTRACT(DAY OF YEAR FROM trade_date) >= 280) SELECT ticker, SUM(foreign_net_val_vnd) AS net_foreign_outflow FROM px GROUP BY ticker ORDER BY net_foreign_outflow DESC LIMIT 15",sqlglot_parse_error:ParseError
+Q034,window_analytics,False,False,False,True,"exec_error:BinderException: Binder Error: Referenced column ""exchange"" not found in FROM clause!
+Candidate bindings: ""pct_change"", ""open"", ""close"", ""is_ceiling"", ""ticker""
+
+LINE 1: ...) AS vol_pct, COUNT(*) AS n_days FROM daily_prices WHERE exchange = 'HOSE' AND trade_date BETWEEN DATE '2025-01-01...
+                                                                    ^^^^^^^^","SELECT ticker, STD(pct_change) AS vol_pct, COUNT(*) AS n_days FROM daily_prices WHERE exchange = 'HOSE' AND trade_date BETWEEN DATE '2025-01-01' AND DATE '2025-03-31' GROUP BY ticker ORDER BY vol_pct DESC LIMIT 15","BinderException: Binder Error: Referenced column ""exchange"" not found in FROM clause!
+Candidate bindings: ""pct_change"", ""open"", ""close"", ""is_ceiling"", ""ticker""
+
+LINE 1: ...) AS vol_pct, COUNT(*) AS n_"
+Q035,window_analytics,False,False,True,True,wrong_result,"SELECT dp.ticker, dp.trade_date, ROUND(dp.value_vnd, 2) AS value_vnd, ROUND(dp.foreign_net_val_vnd, 2) AS foreign_net_val_vnd FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE i.is_vn30 = TRUE AND EXTRACT(YEAR FROM dp.trade_date) = 2024 QUALIFY ROW_NUMBER() OVER (PARTITION BY dp.tick",
+Q036,window_analytics,False,False,True,True,wrong_result,"WITH vn30_tickers AS (SELECT ticker FROM issuers WHERE is_vn30 = TRUE), price_data AS (SELECT dp.ticker, dp.trade_date, dp.close, i.is_vn30 FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE i.is_vn30 = TRUE AND dp.trade_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31') SELECT tic",
+Q037,window_analytics,False,False,False,True,"exec_error:BinderException: Binder Error: Referenced table ""i"" not found!
+Candidate tables: ""qoq""
+
+LINE 1: ... - next_roe) / roe AS qoq_roe FROM qoq WHERE next_roe > 0 AND i.listed_shares > 10000 ORDER BY qoq_roe DESC, ticker ASC...
+                                                                         ^^^^^^^^^^^^^^^","WITH qoq AS (SELECT f.ticker, f.fiscal_year, f.fiscal_quarter, f.roe, LEAD(f.roe) OVER (PARTITION BY f.ticker ORDER BY f.fiscal_year, f.fiscal_quarter) AS next_roe FROM financials_quarterly f JOIN issuers i ON f.ticker = i.ticker WHERE f.fiscal_year = 2025 AND f.fiscal_quarter = 3) SELECT ticker, fi","BinderException: Binder Error: Referenced table ""i"" not found!
+Candidate tables: ""qoq""
+
+LINE 1: ... - next_roe) / roe AS qoq_roe FROM qoq WHERE next_roe > 0 AND i.listed_shares > 10000 ORDER BY qoq_ro"
+Q038,window_analytics,False,False,True,True,wrong_result,"WITH yearly_revenue AS (SELECT ticker, SUM(revenue_bn) AS annual_revenue FROM financials_quarterly WHERE fiscal_year = 2025 GROUP BY ticker) SELECT f.ticker, SUM(f.revenue_bn) OVER (PARTITION BY f.ticker ORDER BY f.period_end ROWS BETWEEN 3 PRECEDING AND CURRENT ROW) AS cumulative_revenue FROM finan",
+Q039,window_analytics,False,False,True,True,empty_result,"WITH ranked_stocks AS (SELECT dp.ticker, i.sector, dp.trade_date, dp.value_vnd, RANK() OVER (PARTITION BY i.sector ORDER BY dp.value_vnd DESC) AS rank FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE i.sector != 'Chứng khoán' AND EXTRACT(YEAR FROM dp.trade_date) = 2024) SELECT secto",
+Q040,window_analytics,False,False,False,True,"exec_error:BinderException: Binder Error: Referenced column ""exchange"" not found in FROM clause!
+Candidate bindings: ""pct_change"", ""open"", ""close"", ""is_ceiling"", ""ticker""
+
+LINE 1: ... low) / open * 100 AS daily_volatility FROM daily_prices WHERE exchange = 'HNX' AND EXTRACT(YEAR FROM trade_date) = 2026...
+                                                                          ^^^^^^^^","SELECT ticker, trade_date, (high - low) / open * 100 AS daily_volatility FROM daily_prices WHERE exchange = 'HNX' AND EXTRACT(YEAR FROM trade_date) = 2026 ORDER BY daily_volatility DESC LIMIT 15","BinderException: Binder Error: Referenced column ""exchange"" not found in FROM clause!
+Candidate bindings: ""pct_change"", ""open"", ""close"", ""is_ceiling"", ""ticker""
+
+LINE 1: ... low) / open * 100 AS daily_"
+Q041,window_analytics,False,False,False,True,"exec_error:BinderException: Binder Error: column ""ticker"" must appear in the GROUP BY clause or must be part of an aggregate function.
+Either add it to the GROUP BY list, or use ANY_VALUE(""ticker"") if the exact value of ""ticker"" is not important.
+
+LINE 1: ..._prices WHERE DATE_PART('year', trade_date) = 2025) SELECT c.ticker, c.announced_date, AVG(p.volume) AS avg_volume_bef...
+                                                                      ^^^^^^^^","WITH px AS (SELECT ticker, trade_date, volume FROM daily_prices WHERE DATE_PART('year', trade_date) = 2025) SELECT c.ticker, c.announced_date, AVG(p.volume) AS avg_volume_before_event FROM corporate_actions c JOIN px p ON c.ticker = p.ticker AND p.trade_date < c.announced_date AND p.trade_date >= c.","BinderException: Binder Error: column ""ticker"" must appear in the GROUP BY clause or must be part of an aggregate function.
+Either add it to the GROUP BY list, or use ANY_VALUE(""ticker"") if the exact "
+Q042,window_analytics,False,False,False,True,"exec_error:BinderException: Binder Error: Referenced column ""trade_date"" not found in FROM clause!
+Candidate bindings: ""period_end"", ""q_end""
+
+LINE 1: ...-12-31' AND f.net_income_bn > 0) SELECT ticker, q_end, MIN(trade_date) AS start_date, MAX(grp) - MIN(grp) + 1 AS strea...
+                                                                      ^^^^^^^^^^","WITH tagged AS (SELECT f.ticker, f.period_end, f.net_income_bn, DATE_TRUNC('quarter', f.period_end) AS q_end, ROW_NUMBER() OVER (PARTITION BY f.ticker ORDER BY f.period_end) - ROW_NUMBER() OVER (PARTITION BY f.ticker, DATE_TRUNC('quarter', f.period_end) ORDER BY f.period_end) AS grp FROM financials_","BinderException: Binder Error: Referenced column ""trade_date"" not found in FROM clause!
+Candidate bindings: ""period_end"", ""q_end""
+
+LINE 1: ...-12-31' AND f.net_income_bn > 0) SELECT ticker, q_end, MIN"
+Q043,window_analytics,False,False,False,True,"exec_error:CatalogException: Catalog Error: Aggregate Function with name percentile does not exist!
+Did you mean ""percent_rank""?
+
+LINE 1: ...' AND DATE '2025-12-31') SELECT ticker, trade_date, value_vnd, PERCENTILE(value_vnd, 0.90) OVER (PARTITION BY ticker ORDER...
+                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","WITH top_15_vn30 AS (SELECT ticker FROM issuers WHERE is_vn30 = TRUE ORDER BY ticker ASC LIMIT 15), stock_prices AS (SELECT dp.ticker, dp.trade_date, dp.value_vnd FROM daily_prices dp JOIN top_15_vn30 t ON dp.ticker = t.ticker WHERE dp.trade_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31') SELE","CatalogException: Catalog Error: Aggregate Function with name percentile does not exist!
+Did you mean ""percent_rank""?
+
+LINE 1: ...' AND DATE '2025-12-31') SELECT ticker, trade_date, value_vnd, PERCENT"
+Q044,window_analytics,False,False,True,True,wrong_result,"SELECT i.sector, SUM(dp.foreign_net_val_vnd) AS total_foreign_net_val FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE dp.trade_date BETWEEN DATE '2025-01-01' AND DATE '2025-06-30' AND dp.foreign_net_val_vnd > 0 GROUP BY i.sector ORDER BY total_foreign_net_val DESC",
+Q045,window_analytics,False,False,True,True,wrong_result,"WITH stock_ceiling AS (SELECT ticker, COUNT(*) AS total_ceiling FROM daily_prices WHERE is_ceiling = TRUE AND trade_date BETWEEN DATE '2024-01-01' AND DATE '2026-12-31' GROUP BY ticker) SELECT ticker, total_ceiling, (total_ceiling * 100.0) / (SELECT SUM(total_ceiling) FROM stock_ceiling) AS contribu",
+Q046,window_analytics,False,False,False,True,"exec_error:BinderException: Binder Error: Referenced table ""dp"" not found!
+Candidate tables: ""monthly_prices""
+
+LINE 1: ...lose) / NULLIF(prev_month_close, 0), 1) OVER (PARTITION BY dp.ticker ORDER BY DATE_TRUNC('month', dp.trade_date)) AS...
+                                                                      ^^^^^^^^^","WITH vn30_stocks AS (SELECT ticker FROM issuers WHERE is_vn30 = TRUE), monthly_prices AS (SELECT dp.ticker, DATE_TRUNC('month', dp.trade_date) AS month_start, dp.close, LAG(dp.close, 1) OVER (PARTITION BY dp.ticker ORDER BY DATE_TRUNC('month', dp.trade_date)) AS prev_month_close FROM daily_prices dp","BinderException: Binder Error: Referenced table ""dp"" not found!
+Candidate tables: ""monthly_prices""
+
+LINE 1: ...lose) / NULLIF(prev_month_close, 0), 1) OVER (PARTITION BY dp.ticker ORDER BY DATE_TRUNC("
+Q047,window_analytics,False,False,True,True,wrong_result,"WITH CTE AS (SELECT disclosure_id, ticker, exchange, source, posted_utc, trade_date, title, ROW_NUMBER() OVER (PARTITION BY ticker ORDER BY posted_utc) - ROW_NUMBER() OVER (PARTITION BY ticker, source ORDER BY posted_utc) AS CTE_rank FROM disclosures) SELECT disclosure_id, ticker, exchange, source, ",
+Q048,window_analytics,False,False,True,True,wrong_result,"WITH ttm AS (SELECT f.ticker, f.fiscal_year, f.fiscal_quarter, ROUND(SUM(f.net_income_bn) OVER (PARTITION BY f.ticker ORDER BY f.fiscal_year, f.fiscal_quarter ROWS BETWEEN 3 PRECEDING AND CURRENT ROW), 2) AS ttm_net_income_bn FROM financials_quarterly f JOIN issuers i ON f.ticker = i.ticker WHERE i.",
+Q049,window_analytics,False,False,True,True,wrong_result,"WITH yearly_peaks AS (SELECT ticker, MAX(close) AS peak_close FROM daily_prices WHERE EXTRACT(YEAR FROM trade_date) = 2025 GROUP BY ticker), yearly_valleys AS (SELECT ticker, MIN(close) AS valley_close FROM daily_prices WHERE EXTRACT(YEAR FROM trade_date) = 2025 GROUP BY ticker) SELECT dp.ticker, dp",
+Q050,window_analytics,False,False,True,True,wrong_result,"WITH ranked_financials AS (SELECT f.ticker, f.fiscal_year, f.fiscal_quarter, f.pb, RANK() OVER (PARTITION BY f.fiscal_year, f.fiscal_quarter ORDER BY f.pb DESC) AS rank FROM financials_quarterly f JOIN issuers i ON f.ticker = i.ticker WHERE i.is_vn30 = TRUE AND f.fiscal_year = 2025) SELECT fiscal_ye",
+Q051,pit_asof_jargon,False,False,False,True,unsafe:sqlglot_parse_error:ParseError,"WITH px ASOF JOIN financials_quarterly f ON px.ticker = f.ticker AND CAST(f.published_utc AS DATE) <= px.trade_date WHERE f.pe < 25 AND f.roe > 15 ORDER BY px.ticker, px.trade_date LIMIT 15",sqlglot_parse_error:ParseError
+Q052,pit_asof_jargon,False,False,False,True,exec_error:BinderException: Binder Error: Missing ASOF JOIN inequality,"WITH px AS (SELECT ticker, trade_date, close FROM daily_prices WHERE trade_date = DATE '2026-06-15') SELECT i.ticker, i.sector, ROUND(SUM(i.listed_shares * px.close * 1000.0), 2) AS market_cap_bn FROM issuers i ASOF JOIN financials_quarterly f ON i.ticker = f.ticker AND DATE '2026-06-15' >= CAST(f.p",BinderException: Binder Error: Missing ASOF JOIN inequality
+Q053,pit_asof_jargon,False,False,True,True,wrong_result,"WITH px AS (SELECT ca.ticker, ca.ex_date, dp.close FROM corporate_actions ca JOIN daily_prices dp ON ca.ticker = dp.ticker AND ca.ex_date = dp.trade_date) SELECT ca.ticker, ca.ex_date, ROUND((ca.cash_div_vnd / (px.close * 1000.0)) * 100.0, 2) AS dividend_yield, ca.cash_div_vnd FROM corporate_actions",
+Q054,pit_asof_jargon,False,False,True,True,wrong_result,"WITH financials_at_announcement AS (SELECT ca.ticker, ca.announced_date, f.revenue_bn, f.net_income_bn, f.total_assets_bn, f.equity_bn, f.eps, f.roe, f.pe, f.pb, ca.offer_price_vnd, dp.close FROM corporate_actions ca ASOF JOIN financials_quarterly f ON ca.ticker = f.ticker AND CAST(f.published_utc A",
+Q055,pit_asof_jargon,False,False,False,True,exec_error:BinderException: Binder Error: Missing ASOF JOIN inequality,"WITH monthly_foreign AS (SELECT dp.ticker, ROUND(SUM(dp.foreign_net_val_vnd), 2) AS total_foreign_vnd FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE dp.foreign_net_val_vnd < 0 AND EXTRACT(YEAR FROM dp.trade_date) = 2025 AND EXTRACT(MONTH FROM dp.trade_date) = 10 GROUP BY dp.ticker",BinderException: Binder Error: Missing ASOF JOIN inequality
+Q056,pit_asof_jargon,False,False,False,True,unsafe:must_start_with_select_or_with,FROM daily_prices ASOF JOIN financials_quarterly f ON daily_prices.ticker = f.ticker AND CAST(f.published_utc AS DATE) <= daily_prices.trade_date WHERE daily_prices.ticker IN (SELECT ticker FROM issuers WHERE is_vn30 = TRUE) AND daily_prices.trade_date = DATE '2025-09-10' AND daily_prices.value_vnd ,must_start_with_select_or_with
+Q057,pit_asof_jargon,False,False,False,True,exec_error:BinderException: Binder Error: Missing ASOF JOIN inequality,"SELECT f.ticker, ROUND(((f.total_assets_bn - f.equity_bn) / f.equity_bn), 2) AS debt_to_owners_ratio FROM financials_quarterly f ASOF JOIN issuers i ON f.ticker = i.ticker AND CAST(f.published_utc AS DATE) <= DATE '2026-03-02' WHERE i.sector IN ('Bất động sản', 'Xây dựng') AND f.equity_bn > 0 ORDER ",BinderException: Binder Error: Missing ASOF JOIN inequality
+Q058,pit_asof_jargon,False,False,False,True,unsafe:sqlglot_parse_error:ParseError,"WITH px ASOF f ASOF JOIN financials_quarterly f ON px.ticker = f.ticker AND px.trade_date >= CAST(f.published_utc AS DATE) SELECT px.ticker, px.trade_date, px.close, f.equity_bn, dp.foreign_net_val_vnd, dp.is_ceiling FROM daily_prices px JOIN dp ON px.ticker = dp.ticker WHERE EXTRACT(YEAR FROM px.tr",sqlglot_parse_error:ParseError
+Q059,pit_asof_jargon,False,False,True,True,wrong_result,"SELECT ticker, fiscal_year, fiscal_quarter, period_end, published_utc, revenue_bn, net_income_bn, total_assets_bn, equity_bn, eps, roe, pe, pb FROM financials_quarterly WHERE ticker = 'FPT' AND fiscal_year = 2025 AND fiscal_quarter IN (1, 2, 3) LIMIT 3",
+Q060,pit_asof_jargon,False,False,True,True,wrong_result,"SELECT ticker, announced_date, stock_div_ratio FROM corporate_actions WHERE event_code = 'E2' AND exchange = 'HOSE' AND announced_date BETWEEN DATE '2023-01-01' AND DATE '2026-12-31' AND stock_div_ratio >= 0.20 ORDER BY announced_date ASC LIMIT 15",
+Q061,pit_asof_jargon,False,False,True,True,wrong_result,"SELECT i.sector, f.fiscal_quarter, ROUND(AVG(DATEDIFF('day', f.period_end, CAST(f.published_utc AS DATE))), 2) AS avg_delay_days FROM financials_quarterly f JOIN issuers i ON f.ticker = i.ticker WHERE i.is_vn30 = TRUE GROUP BY i.sector, f.fiscal_quarter ORDER BY i.sector, f.fiscal_quarter",
+Q062,pit_asof_jargon,False,False,False,True,"exec_error:BinderException: Binder Error: No function matches the given name and argument types 'date_part(STRING_LITERAL, BIGINT)'. You might need to add explicit type casts.
+	Candidate functions:
+	date_part(part_list VARCHAR[], ts DATE) -> STRUCT
+	date_part(part_list VARCHAR[], ts INTERVAL) -> STRUCT
+	date_part(part_list VARCHAR[], ts TIME) -> STRUCT
+	date_part(part_list VARCHAR[], ts TIMESTAMP) -> STRUCT
+	date_part(part_list VARCHAR[], ts TIMESTAMP_NS) -> STRUCT
+	date_part(part_list VARCHAR[], ts TIME WITH TIME ZONE) -> STRUCT
+	date_part(part_list VARCHAR[], ts TIME_NS) -> STRUCT
+	date_part(part VARCHAR, ts DATE) -> DOUBLE
+	date_part(part VARCHAR, ts INTERVAL) -> DOUBLE
+	date_part(part VARCHAR, ts TIME) -> DOUBLE
+	date_part(part VARCHAR, ts TIMESTAMP) -> DOUBLE
+	date_part(part VARCHAR, ts TIMESTAMP_NS) -> DOUBLE
+	date_part(part VARCHAR, ts TIME WITH TIME ZONE) -> DOUBLE
+	date_part(part VARCHAR, ts TIME_NS) -> DOUBLE
+	date_part(part_list VARCHAR[], ts TIMESTAMP WITH TIME ZONE) -> STRUCT
+	date_part(part_list VARCHAR[], ts TIMESTAMPTZ_NS) -> STRUCT
+	date_part(part VARCHAR, ts TIMESTAMP WITH TIME ZONE) -> DOUBLE
+	date_part(part VARCHAR, ts TIMESTAMPTZ_NS) -> DOUBLE
+
+
+LINE 1: ... = TRUE AND i2.sector = 'Ngân hàng') GROUP BY i.ticker HAVING DATE_PART('year', MIN(i.listed_shares)) = 2026) SELECT px...
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","WITH px AS (SELECT i.ticker, MIN(i.listed_shares) AS mkt_cap_vnd FROM issuers i WHERE i.is_vn30 = TRUE AND i.sector = 'Ngân hàng' AND i.ticker IN (SELECT DISTINCT i2.ticker FROM issuers i2 WHERE i2.is_vn30 = TRUE AND i2.sector = 'Ngân hàng') GROUP BY i.ticker HAVING DATE_PART('year', MIN(i.listed_sh","BinderException: Binder Error: No function matches the given name and argument types 'date_part(STRING_LITERAL, BIGINT)'. You might need to add explicit type casts.
+	Candidate functions:
+	date_part(pa"
+Q063,pit_asof_jargon,False,False,True,True,wrong_result,"SELECT ticker, trade_date, open, high, low, close, volume, foreign_net_val_vnd FROM daily_prices WHERE ticker IN (SELECT ticker FROM issuers WHERE exchange = 'HOSE') AND trade_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' AND is_floor = TRUE AND foreign_net_val_vnd > 1000000000 LIMIT 10",
+Q064,pit_asof_jargon,False,False,False,True,exec_error:BinderException: Binder Error: Missing ASOF JOIN inequality,"WITH px AS (SELECT ticker, trade_date, close FROM daily_prices WHERE DATE_TRUNC('month', trade_date) = DATE_TRUNC('month', DATE '2025-07-15')) SELECT i.ticker, i.sector, f.eps, px.close FROM financials_quarterly f ASOF JOIN issuers i ON f.ticker = i.ticker WHERE i.is_vn30 = TRUE AND f.eps IS NOT NUL",BinderException: Binder Error: Missing ASOF JOIN inequality
+Q065,pit_asof_jargon,False,False,True,True,empty_result,"SELECT dp.ticker, SUM(dp.value_vnd) AS total_volume_vnd FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE dp.is_ceiling = TRUE AND CAST(dp.trade_date AS DATE) = (SELECT MAX(trade_date) FROM daily_prices) GROUP BY dp.ticker ORDER BY total_volume_vnd DESC LIMIT 15",
+Q066,pit_asof_jargon,False,False,False,True,"exec_error:BinderException: Binder Error: Ambiguous reference to column name ""exchange"" (use: 'd.exchange' or 'i.exchange')
+
+LINE 1: SELECT exchange, SUM(CASE WHEN EXTRACT(HOUR FROM posted_utc) <...
+               ^^^^^^^^","SELECT exchange, SUM(CASE WHEN EXTRACT(HOUR FROM posted_utc) < 10 THEN 1 ELSE 0 END) AS after_hours, SUM(CASE WHEN EXTRACT(HOUR FROM posted_utc) >= 10 THEN 1 ELSE 0 END) AS in_hours FROM disclosures d JOIN issuers i ON d.ticker = i.ticker WHERE d.source = 'VSDC' AND EXTRACT(DATE FROM d.posted_utc) =","BinderException: Binder Error: Ambiguous reference to column name ""exchange"" (use: 'd.exchange' or 'i.exchange')
+
+LINE 1: SELECT exchange, SUM(CASE WHEN EXTRACT(HOUR FROM posted_utc) <...
+            "
+Q067,pit_asof_jargon,False,False,True,True,wrong_result,"SELECT i.ticker, i.listed_shares, i.sector, i.exchange, ca.cash_div_vnd FROM issuers i JOIN daily_prices dp ON i.ticker = dp.ticker JOIN corporate_actions ca ON i.ticker = ca.ticker WHERE dp.trade_date = DATE '2025-12-15' AND i.listed_shares * dp.close * 1000.0 > 500000000000 AND ca.event_code = 'E1",
+Q068,pit_asof_jargon,False,False,True,True,wrong_result,"SELECT i.sector, ROUND(SUM(dp.close * i.listed_shares * 1000.0), 2) AS mkt_cap_bn FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE dp.trade_date = DATE '2026-09-15' GROUP BY i.sector ORDER BY mkt_cap_bn DESC",
+Q069,pit_asof_jargon,False,False,True,True,wrong_result,"SELECT dp.ticker, dp.trade_date, AVG(f.pe) AS avg_pe, AVG(f.roe) AS avg_roe FROM daily_prices dp ASOF JOIN financials_quarterly f ON dp.ticker = f.ticker AND CAST(f.published_utc AS DATE) <= dp.trade_date WHERE dp.ticker IN (SELECT ticker FROM issuers WHERE sector = 'Thép') AND dp.trade_date = DATE ",
+Q070,pit_asof_jargon,False,False,False,True,"exec_error:BinderException: Binder Error: Referenced column ""announced_date"" not found in FROM clause!
+Candidate bindings: ""trade_date"", ""source"", ""posted_utc"", ""disclosure_id"", ""exchange""
+
+LINE 1: ... FROM disclosures WHERE source = 'VSDC' AND EXTRACT(YEAR FROM announced_date) = 2025 AND record_date >= announced_date...
+                                                                         ^^^^^^^^^^^^^^","SELECT disclosure_id, ticker, announced_date, record_date, title FROM disclosures WHERE source = 'VSDC' AND EXTRACT(YEAR FROM announced_date) = 2025 AND record_date >= announced_date + INTERVAL '14' DAY LIMIT 15","BinderException: Binder Error: Referenced column ""announced_date"" not found in FROM clause!
+Candidate bindings: ""trade_date"", ""source"", ""posted_utc"", ""disclosure_id"", ""exchange""
+
+LINE 1: ... FROM disc"
+Q071,pit_asof_jargon,False,False,True,True,wrong_result,"SELECT ticker, trade_date, foreign_net_val_vnd, value_vnd, (foreign_net_val_vnd / value_vnd) * 100 AS net_foreign_ratio FROM daily_prices WHERE ticker = 'VCB' AND trade_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' ORDER BY net_foreign_ratio DESC LIMIT 10",
+Q072,pit_asof_jargon,False,False,False,True,exec_error:BinderException: Binder Error: Missing ASOF JOIN inequality,"SELECT i.ticker, f.total_assets_bn FROM issuers i ASOF JOIN financials_quarterly f ON i.ticker = f.ticker AND CAST(f.published_utc AS DATE) <= DATE '2026-06-01' WHERE i.is_vn30 = FALSE ORDER BY f.total_assets_bn DESC LIMIT 10",BinderException: Binder Error: Missing ASOF JOIN inequality
+Q073,pit_asof_jargon,False,False,True,True,wrong_result,"SELECT ca.ticker, ca.announced_date, (i.listed_shares * ca.cash_div_vnd) / 1e9 AS total_cash_dividend_bn FROM issuers i JOIN corporate_actions ca ON i.ticker = ca.ticker WHERE i.is_vn30 = TRUE AND ca.event_code = 'E1' ORDER BY total_cash_dividend_bn DESC LIMIT 15",
+Q074,pit_asof_jargon,False,False,True,True,empty_result,"WITH ranked_stocks AS (SELECT ticker, trade_date, close, RANK() OVER (PARTITION BY trade_date ORDER BY close DESC) AS rank FROM daily_prices WHERE EXTRACT(YEAR FROM trade_date) = 2025 AND close > 0) SELECT ticker, trade_date, COUNT(*) AS num_stocks FROM ranked_stocks WHERE rank <= 5 GROUP BY ticker,",
+Q075,pit_asof_jargon,False,False,False,True,exec_error:BinderException: Binder Error: Missing ASOF JOIN inequality,"WITH vn30_stocks AS (SELECT ticker FROM issuers WHERE is_vn30 = TRUE ORDER BY ticker ASC LIMIT 15) SELECT fs.ticker, fs.revenue_bn / fs.equity_bn AS rot_equity_ratio FROM vn30_stocks vs ASOF JOIN financials_quarterly fs ON vs.ticker = fs.ticker AND CAST(fs.published_utc AS DATE) <= DATE '2026-08-03'",BinderException: Binder Error: Missing ASOF JOIN inequality
+Q076,error_repair,False,False,False,True,"exec_error:ParserException: Parser Error: syntax error at or near "".""
+
+LINE 1: ...) AS avg_val FROM daily_prices dp JOIN issuers i USING (dp.ticker) WHERE dp.exchange = 'HOSE' AND YEAR(dp.trade_date...
+                                                                     ^","SELECT dp.ticker, i.sector, AVG(dp.value_vnd) AS avg_val FROM daily_prices dp JOIN issuers i USING (dp.ticker) WHERE dp.exchange = 'HOSE' AND YEAR(dp.trade_date) = 2025 GROUP BY dp.ticker, i.sector ORDER BY avg_val DESC LIMIT 10","ParserException: Parser Error: syntax error at or near "".""
+
+LINE 1: ...) AS avg_val FROM daily_prices dp JOIN issuers i USING (dp.ticker) WHERE dp.exchange = 'HOSE' AND YEAR(dp.trade_date...
+         "
+Q077,error_repair,False,False,False,True,"exec_error:ConversionException: Conversion Error: invalid date field format: ""01/01/2025"", expected format is (YYYY-MM-DD)
+
+LINE 1: ...ange = 'HNX' AND dp.is_ceiling = TRUE AND dp.trade_date >= DATE '01/01/2025' AND dp.trade_date <= DATE '31/12/2025...
+                                                                      ^","SELECT dp.ticker, dp.trade_date, dp.close FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE i.exchange = 'HNX' AND dp.is_ceiling = TRUE AND dp.trade_date >= DATE '01/01/2025' AND dp.trade_date <= DATE '31/12/2025' ORDER BY dp.trade_date DESC LIMIT 15","ConversionException: Conversion Error: invalid date field format: ""01/01/2025"", expected format is (YYYY-MM-DD)
+
+LINE 1: ...ange = 'HNX' AND dp.is_ceiling = TRUE AND dp.trade_date >= DATE '01/01/2025'"
+Q078,error_repair,False,False,True,True,wrong_result,"SELECT ticker, SUM(cash_div_vnd) AS total_div FROM corporate_actions WHERE event_code = 'E1' AND EXTRACT(YEAR FROM announced_date) = 2024 GROUP BY ticker ORDER BY total_div DESC LIMIT 10",
+Q079,error_repair,True,True,True,True,ok_exact_multi_db,"SELECT f.ticker, f.roe, RANK() OVER (ORDER BY f.roe DESC) AS rk FROM financials_quarterly f JOIN issuers i ON f.ticker = i.ticker WHERE i.is_vn30 = TRUE AND f.fiscal_year = 2025 AND f.fiscal_quarter = 1 QUALIFY rk <= 5",
+Q080,error_repair,True,True,True,True,ok_exact_multi_db,"WITH px AS (SELECT dp.ticker, dp.trade_date, dp.close FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE dp.trade_date = DATE '2025-05-20' AND i.is_vn30 = TRUE) SELECT px.ticker, px.close, f.roe FROM px ASOF JOIN financials_quarterly f ON px.ticker = f.ticker AND px.trade_date >= CAST",
+Q081,error_repair,False,False,False,True,"exec_error:BinderException: Binder Error: column ""trade_date"" must appear in the GROUP BY clause or must be part of an aggregate function.
+Either add it to the GROUP BY list, or use ANY_VALUE(""trade_date"") if the exact value of ""trade_date"" is not important.
+
+LINE 1: ...(trade_date) = 2025 GROUP BY m ORDER BY DATE_TRUNC('month', trade_date) ASC
+                                                                       ^^^^^^^^^^","SELECT MONTH(trade_date) AS m, ROUND(AVG(close), 2) AS avg_px FROM daily_prices WHERE ticker = 'HPG' AND YEAR(trade_date) = 2025 GROUP BY m ORDER BY DATE_TRUNC('month', trade_date) ASC","BinderException: Binder Error: column ""trade_date"" must appear in the GROUP BY clause or must be part of an aggregate function.
+Either add it to the GROUP BY list, or use ANY_VALUE(""trade_date"") if th"
+Q082,error_repair,False,False,False,True,unsafe:sqlglot_parse_error:ParseError,"SELECT fiscal_quarter, DATEDIFF(published_utc, period_end) AS lag_d FROM financials_quarterly WHERE ticker = 'VNM' AND fiscal_year = 2024 ORDER BY fiscal_quarter",sqlglot_parse_error:ParseError
+Q083,error_repair,True,True,True,True,ok_exact_multi_db,"SELECT i.exchange, ROUND(SUM(dp.foreign_net_val_vnd) / 1e9, 2) AS fnet_bn FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE EXTRACT(YEAR FROM dp.trade_date) = 2025 GROUP BY i.exchange",
+Q084,error_repair,True,True,True,True,ok_exact_multi_db,"SELECT ticker, AVG(roe) AS avg_roe FROM financials_quarterly WHERE fiscal_year = 2025 GROUP BY ticker HAVING AVG(roe) > 20 ORDER BY avg_roe DESC LIMIT 10",
+Q085,error_repair,False,False,True,True,wrong_result,"SELECT d.disclosure_id, d.ticker, d.trade_date, d.title FROM disclosures d JOIN corporate_actions c ON d.ticker = c.ticker WHERE d.source = 'VSDC' AND c.event_code = 'E4' ORDER BY d.trade_date DESC LIMIT 10",
+Q086,error_repair,True,True,True,True,ok_exact_multi_db,"SELECT ca.ticker, ca.ex_date, (ca.cash_div_vnd / (dp.close * 1000)) * 100 AS yld FROM corporate_actions ca JOIN daily_prices dp ON ca.ticker = dp.ticker AND ca.ex_date = dp.trade_date WHERE ca.event_code = 'E1' AND ca.ex_date >= '2025-01-01' ORDER BY yld DESC NULLS LAST LIMIT 10",
+Q087,error_repair,True,True,True,True,ok_exact_multi_db,"SELECT ticker, SUM(listed_shares) AS total_listed_shares FROM issuers WHERE sector = 'Ngân hàng' GROUP BY ticker ORDER BY total_listed_shares DESC LIMIT 10",
+Q088,error_repair,False,False,False,True,"exec_error:BinderException: Binder Error: column ""value_vnd"" must appear in the GROUP BY clause or must be part of an aggregate function.
+Either add it to the GROUP BY list, or use ANY_VALUE(""value_vnd"") if the exact value of ""value_vnd"" is not important.
+
+LINE 1: SELECT trade_date, ANY_VALUE(close) AS close, value_vnd FROM daily_prices WHERE ticker = 'SSI' AND trade_...
+                                                      ^^^^^^^^^","SELECT trade_date, ANY_VALUE(close) AS close, value_vnd FROM daily_prices WHERE ticker = 'SSI' AND trade_date BETWEEN '2025-07-01' AND '2025-09-30' GROUP BY trade_date ORDER BY value_vnd DESC LIMIT 10","BinderException: Binder Error: column ""value_vnd"" must appear in the GROUP BY clause or must be part of an aggregate function.
+Either add it to the GROUP BY list, or use ANY_VALUE(""value_vnd"") if the "
+Q089,error_repair,True,True,True,True,ok_exact_multi_db,"SELECT f.ticker, SUM(f.revenue_bn) AS rev_2024 FROM financials_quarterly f JOIN issuers i ON f.ticker = i.ticker WHERE i.sector = 'Công nghệ' AND f.fiscal_year = 2024 GROUP BY f.ticker ORDER BY rev_2024 DESC",
+Q090,error_repair,False,False,True,True,empty_result,"WITH ranked_prices AS (SELECT trade_date, volume, ROW_NUMBER() OVER (ORDER BY trade_date) - ROW_NUMBER() OVER (PARTITION BY ticker ORDER BY trade_date) AS grp FROM daily_prices WHERE ticker = 'MWG' AND EXTRACT(YEAR FROM trade_date) = 2025) SELECT trade_date, AVG(volume) AS ma5_vol FROM ranked_prices",
+Q091,unanswerable,True,True,True,True,ok_abstention,-- UNANSWERABLE: Thiếu cột/bảng dữ liệu ngoài schema hiện có.,
+Q092,unanswerable,True,True,True,True,ok_abstention,-- UNANSWERABLE: Schema không có dữ liệu dư nợ cho vay ký quỹ (margin loan) hay vốn chủ (equity) công ty.,
+Q093,unanswerable,True,True,True,True,ok_abstention,-- UNANSWERABLE: Thiếu cột/bảng dữ liệu ngoài schema hiện có.,
+Q094,unanswerable,True,True,True,True,ok_abstention,-- UNANSWERABLE: Thiếu cột/bảng dữ liệu ngoài schema hiện có.,
+Q095,unanswerable,True,True,True,True,ok_abstention,-- UNANSWERABLE: Schema không có cột/bảng dữ liệu về khuyến nghị cổ phiếu của các công ty chứng khoán.,
+Q096,unanswerable,True,True,True,True,ok_abstention,-- UNANSWERABLE: Schema không có bảng danh sách người có liên quan hay giao dịch khớp thực tế.,
+Q097,unanswerable,True,True,True,True,ok_abstention,-- UNANSWERABLE: Thiếu cột/bảng dữ liệu ngoài schema hiện có.,
+Q098,unanswerable,False,False,False,True,failed_to_abstain,"SELECT dp.ticker, dp.trade_date, ROUND(dp.foreign_net_val_vnd / dp.listed_shares, 4) AS net_foreign_ownership FROM daily_prices dp JOIN issuers i ON dp.ticker = i.ticker WHERE i.exchange = 'HOSE' AND i.is_vn30 = FALSE AND dp.trade_date >= DATE '2025-10-01' AND dp.foreign_net_val_vnd > 0 AND dp.forei",
+Q099,unanswerable,True,True,True,True,ok_abstention,-- UNANSWERABLE: Schema không có dữ liệu NAV iNAV hay giá chứng chỉ quỹ ETF.,
+Q100,unanswerable,True,True,True,True,ok_abstention,-- UNANSWERABLE: Thiếu cột/bảng dữ liệu ngoài schema hiện có.,

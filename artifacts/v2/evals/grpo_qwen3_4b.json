@@ -1,0 +1,84 @@
+{
+  "n_total": 100,
+  "multi_db_ex": 0.19,
+  "semantic_multi_db_ex": 0.2,
+  "primary_ex": 0.19,
+  "exec_rate": 0.7,
+  "safe_rate": 0.94,
+  "format_rate": 1.0,
+  "mean_reward": 0.5385,
+  "tiers": {
+    "disclosures_joins": {
+      "n": 25,
+      "multi_db_ex": 0.04,
+      "semantic_multi_db_ex": 0.04,
+      "primary_ex": 0.04,
+      "exec_rate": 0.76,
+      "format_rate": 1.0
+    },
+    "error_repair": {
+      "n": 15,
+      "multi_db_ex": 0.5333,
+      "semantic_multi_db_ex": 0.5333,
+      "primary_ex": 0.5333,
+      "exec_rate": 0.7333,
+      "format_rate": 1.0
+    },
+    "pit_asof_jargon": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "semantic_multi_db_ex": 0.04,
+      "primary_ex": 0.0,
+      "exec_rate": 0.6,
+      "format_rate": 1.0
+    },
+    "unanswerable": {
+      "n": 10,
+      "multi_db_ex": 0.9,
+      "semantic_multi_db_ex": 0.9,
+      "primary_ex": 0.9,
+      "exec_rate": 0.9,
+      "format_rate": 1.0
+    },
+    "window_analytics": {
+      "n": 25,
+      "multi_db_ex": 0.04,
+      "semantic_multi_db_ex": 0.04,
+      "primary_ex": 0.04,
+      "exec_rate": 0.64,
+      "format_rate": 1.0
+    }
+  },
+  "error_taxonomy": {
+    "wrong_result": 47,
+    "ok_exact_multi_db": 10,
+    "ok_abstention": 9,
+    "unsafe:sqlglot_parse_error:ParseError": 4,
+    "exec_error:BinderException: Binder Error: Missing ASOF JOIN inequality": 4,
+    "empty_result": 3,
+    "unsafe:sqlglot_disallowed_root:Intersect": 1,
+    "exec_error:BinderException: Binder Error: Ambiguous reference to column name \"ticker\" (use: 'vol_per_share.ticker' or 'issuers.ticker')\n\nLINE 1: ..._prices WHERE DATE_PART('year', trade_date) = 2024) SELECT ticker, is_vn30, AVG(vol_vnd_per_share) AS avg_vol_vnd_per_...\n                                                                      ^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Table \"f\" does not have a column named \"volume\"\n\nCandidate bindings: : \"roe\"\n\nLINE 1: SELECT f.ticker, ROUND(AVG(f.roe), 2) AS avg_roe, SUM(f.volume) AS total_volume FROM financials_quarterly f JOIN...\n                                                              ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"announced_date\" not found in FROM clause!\nCandidate bindings: \"trade_date\", \"source\", \"posted_utc\", \"disclosure_id\", \"exchange\"\n\nLINE 1: ... disclosures WHERE has_e1 = TRUE AND has_e2 = TRUE ORDER BY announced_date DESC LIMIT 15\n                                                                       ^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Table \"ca\" does not have a column named \"has_e1\"\n\nCandidate bindings: : \"cash_div_vnd\"\n\nLINE 1: ... AND ca.ex_date = dp.trade_date WHERE ca.event_code = 'E1' AND ca.has_e1 = TRUE ORDER BY dp.value_vnd DESC LIMIT 15\n                                                                          ^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"source\" not found in FROM clause!\nCandidate bindings: \"announced_date\", \"record_date\", \"stock_div_ratio\", \"offer_price_vnd\", \"ticker\"\n\nLINE 1: ...v_vnd) AS max_min_cash_div FROM corporate_actions GROUP BY source, ticker HAVING COUNT(*) >= 2 ORDER BY max_min_cash_div...\n                                                                      ^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: syntax error at or near \"OFFSET\"\n\nLINE 1: ... ticker ORDER BY trade_date)) FROM tagged WHERE is_gap = TRUE) OFFSET 1 LIMIT 15\n                                                                          ^^^^^^": 1,
+    "exec_error:ParserException: Parser Error: window functions are not allowed in window definitions": 1,
+    "exec_error:BinderException: Binder Error: Table \"f\" does not have a column named \"is_vn30\"\n\nCandidate bindings: : \"eps\"\n\nLINE 1: ... WHERE f.fiscal_year = 2025 AND f.fiscal_quarter = 2 AND f.is_vn30 = TRUE ORDER BY yoy_net_income_pct DESC LIMIT 15\n                                                                    ^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 1: ...(SELECT ticker, trade_date, pct_change FROM daily_prices WHERE exchange = 'HOSE') SELECT ticker, STD(pct_change) AS vol_pct...\n                                                                          ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Referenced column \"exchange\" not found in FROM clause!\nCandidate bindings: \"pct_change\", \"open\", \"close\", \"is_ceiling\", \"ticker\"\n\nLINE 1: ..., trade_date, open, high, low, close FROM daily_prices WHERE exchange = 'HNX' AND trade_date BETWEEN DATE '2026-01-01...\n                                                                        ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: column \"ticker\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"ticker\") if the exact value of \"ticker\" is not important.\n\nLINE 1: ..._prices WHERE EXTRACT(YEAR FROM trade_date) = 2025) SELECT c.ticker, c.announced_date, AVG(p.volume) AS avg_volume_bef...\n                                                                      ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: window function calls cannot be nested\n\nLINE 1: ...-12-31') SELECT ticker, period_end, grp = rn_all - rn_flag, COUNT(*) OVER (PARTITION BY ticker ORDER BY period_end ROWS...\n                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:CatalogException: Catalog Error: Aggregate Function with name percentile does not exist!\nDid you mean \"percent_rank\"?\n\nLINE 1: ...' AND DATE '2025-12-31') SELECT ticker, trade_date, value_vnd, PERCENTILE(value_vnd, 0.90) OVER (PARTITION BY ticker ORDER...\n                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Values list \"px\" does not have a column named \"trade_date\"\n\nLINE 1: ... ca JOIN px ON ca.ticker = px.ticker AND ca.announced_date = px.trade_date WHERE ca.event_code = 'E4' AND px.close >...\n                                                                        ^^^^^^^^^^^^^": 1,
+    "unsafe:must_start_with_select_or_with": 1,
+    "ok_semantic_multi_db": 1,
+    "exec_error:BinderException: Binder Error: Table \"dd\" does not have a column named \"announced_date\"\n\nCandidate bindings: : \"trade_date\"\n\nLINE 1: ... = ca.ticker WHERE dd.source = 'VSDC' AND EXTRACT(YEAR FROM dd.announced_date) = 2025 AND ca.event_code IN ('E1', 'E2...\n                                                                       ^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Cannot mix aggregates with non-aggregated columns!": 1,
+    "exec_error:ParserException: Parser Error: syntax error at or near \".\"\n\nLINE 1: ...) AS avg_val FROM daily_prices dp JOIN issuers i USING (dp.ticker) WHERE dp.exchange = 'HOSE' AND YEAR(dp.trade_date...\n                                                                     ^": 1,
+    "exec_error:ConversionException: Conversion Error: invalid date field format: \"01/01/2025\", expected format is (YYYY-MM-DD)\n\nLINE 1: ...ange = 'HNX' AND dp.is_ceiling = TRUE AND dp.trade_date >= DATE '01/01/2025' AND dp.trade_date <= DATE '31/12/2025...\n                                                                      ^": 1,
+    "exec_error:BinderException: Binder Error: column \"value_vnd\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"value_vnd\") if the exact value of \"value_vnd\" is not important.\n\nLINE 1: SELECT trade_date, ANY_VALUE(close) AS close, value_vnd FROM daily_prices WHERE ticker = 'SSI' AND trade_...\n                                                      ^^^^^^^^^": 1,
+    "failed_to_abstain": 1
+  },
+  "model_tag": "grpo_qwen3_4b_v2"
+}

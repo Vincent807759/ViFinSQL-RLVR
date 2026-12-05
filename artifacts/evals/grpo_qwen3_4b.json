@@ -1,0 +1,64 @@
+{
+  "n_total": 100,
+  "multi_db_ex": 0.2,
+  "primary_ex": 0.21,
+  "exec_rate": 0.94,
+  "safe_rate": 0.99,
+  "format_rate": 1.0,
+  "mean_reward": 0.916,
+  "tiers": {
+    "disclosures_joins": {
+      "n": 25,
+      "multi_db_ex": 0.08,
+      "primary_ex": 0.08,
+      "exec_rate": 0.96,
+      "format_rate": 1.0
+    },
+    "error_repair": {
+      "n": 15,
+      "multi_db_ex": 0.6,
+      "primary_ex": 0.6667,
+      "exec_rate": 0.9333,
+      "format_rate": 1.0
+    },
+    "pit_asof_jargon": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "primary_ex": 0.0,
+      "exec_rate": 0.92,
+      "format_rate": 1.0
+    },
+    "unanswerable": {
+      "n": 10,
+      "multi_db_ex": 0.9,
+      "primary_ex": 0.9,
+      "exec_rate": 0.9,
+      "format_rate": 1.0
+    },
+    "window_analytics": {
+      "n": 25,
+      "multi_db_ex": 0.0,
+      "primary_ex": 0.0,
+      "exec_rate": 0.96,
+      "format_rate": 1.0
+    }
+  },
+  "error_taxonomy": {
+    "wrong_result": 73,
+    "ok_exact_multi_db": 11,
+    "ok_abstention": 9,
+    "exec_error:BinderException: Binder Error: GROUP BY clause cannot contain aggregates!\n\nLINE 1: ... DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY i.ticker, COUNT(d.disclosure_id) ORDER BY avg_total_assets DESC LIMIT...\n                                                                       ^^^^^^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: WHERE clause cannot contain aggregates!\n\nLINE 1: ....sector IN (SELECT sector FROM issuers GROUP BY sector HAVING SUM(i.listed_shares) > 100000000) AND dp.trade_date BETWEEN...\n                                                                         ^^^^^^^^^^^^^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Values list \"dp\" does not have a column named \"close\"\n\nLINE 1: ...-01' AND DATE '2025-12-31') SELECT dp.ticker, dp.trade_date, dp.close, f.eps, f.roe FROM ceiling_days dp JOIN financials...\n                                                                        ^^^^^^^^": 1,
+    "exec_error:BinderException: Binder Error: Table \"i\" does not have a column named \"name\"\n\nCandidate bindings: : \"exchange\"\n\nLINE 1: SELECT i.ticker, i.name, f.revenue_bn / f.equity_bn AS equity_turnover_ratio...\n                         ^^^^^^": 1,
+    "unsafe:sqlglot_parse_error:ParseError": 1,
+    "primary_only_failed_fuzz": 1,
+    "failed_to_abstain": 1
+  },
+  "model_tag": "grpo_qwen3_4b",
+  "gate": {
+    "status": "GO",
+    "multi_db_ex": 0.2,
+    "message": "GO GATE PASSED: Base Multi-DB EX = 20.0% (< 55%), clear headroom for SFT + GRPO/RLVR."
+  }
+}

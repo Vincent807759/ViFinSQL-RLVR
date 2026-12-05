@@ -1,0 +1,21 @@
+name: ViFinSQL-RLVR CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install package and dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[serve,dev]"
+      - name: Run unit and integration tests
+        run: |
+          PYTHONPATH=src python -m unittest discover -s tests -v
